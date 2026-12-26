@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const http = require('http');
+const path = require('path');
 const { ExpressPeerServer } = require('peer');
 const db = require('./db');
 
@@ -10,6 +11,11 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(__dirname));
+
+// Serve login.html on the root URL so Render doesn't show "Cannot GET /"
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'login.html'));
+});
 
 const messages = [];
 
@@ -1843,6 +1849,7 @@ app.post('/api/payouts/send', (req, res) => {
   }
   res.json({ ok: true });
 });
+
 // Create HTTP server so Express and the PeerJS WebSocket signaling server share PORT
 const server = http.createServer(app);
 
