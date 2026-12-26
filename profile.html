@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="WILIYAM MMD">
+  <title>Profile — Cash Crop</title>
+  <link rel="stylesheet" href="main.css" />
+  <style>
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 24px 16px;
+    }
+
+    .profile-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #181818;
+      border: 1px solid #00ffff44;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #2a2a2a;
+      padding-bottom: 14px;
+    }
+
+    .profile-header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: aqua;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-selector select {
+      background: #1a1a1a;
+      color: aqua;
+      border: 1px solid aqua;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-selector select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+
+    .back-link {
+      color: aqua;
+      text-decoration: none;
+      border: 1px solid #00ffff66;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .back-link:hover {
+      background: #00ffff18;
+    }
+
+    .profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #111;
+      border: 1px solid #262626;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #00ffff22;
+      border: 1px solid aqua;
+      color: aqua;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .profile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .profile-form label {
+      font-size: 0.9rem;
+      color: #ccc;
+    }
+
+    .profile-form input,
+    .profile-form select,
+    .profile-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #111;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .profile-form input:focus,
+    .profile-form select:focus,
+    .profile-form textarea:focus {
+      outline: none;
+      border-color: aqua;
+    }
+
+    .save-btn {
+      margin-top: 8px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: aqua;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: aqua;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-wrap">
+    <div class="profile-header">
+      <h1 data-i18n="pageHeading">My Profile</h1>
+      <div class="header-actions">
+        <div class="lang-selector">
+          <select id="languageSelect" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+            <option value="om">Afaan Oromoo</option>
+          </select>
+        </div>
+        <a href="javascript:history.back()" class="back-link" data-i18n="backBtn">Back</a>
+      </div>
+    </div>
+
+    <div class="profile-summary">
+      <div class="avatar-circle" id="profile-initials">U</div>
+      <div>
+        <div id="display-name" style="font-weight: bold; font-size: 1.05rem;">User</div>
+        <div id="display-meta" style="color: #aaa; font-size: 0.88rem;">Role · Area</div>
+      </div>
+    </div>
+
+    <form class="profile-form" id="profile-form">
+      <label for="profile-name" data-i18n="labelName">Full Name</label>
+      <input type="text" id="profile-name" required placeholder="Enter your name" data-i18n-placeholder="placeholderName" />
+
+      <label for="profile-phone" data-i18n="labelPhone">Phone Number</label>
+      <input type="text" id="profile-phone" placeholder="e.g., +251 9..." data-i18n-placeholder="placeholderPhone" />
+
+      <label data-i18n="labelRole">Account Role</label>
+      <div id="static-role" style="padding: 10px; background: #111; border: 1px solid #333; border-radius: 8px; color: #fff;">Farmer</div>
+
+      <label data-i18n="labelArea">Area / Variety Zone</label>
+      <div id="static-area" style="padding: 10px; background: #111; border: 1px solid #333; border-radius: 8px; color: #fff;">Hirna</div>
+
+      <label for="profile-avatar" style="cursor: pointer; display: block; border: 1px dashed #00ffff66; padding: 12px; text-align: center; border-radius: 8px; margin-top: 10px;">
+        <span data-i18n="changeAvatar">Change Profile Picture</span>
+        <input type="file" id="profile-avatar" accept="image/*" style="display: none;" />
+      </label>
+
+      <button type="submit" class="save-btn" data-i18n="saveBtn">Save Profile</button>
+      <div class="status-msg" id="profile-status"></div>
+    </form>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        pageTitle: 'Profile — Cash Crop',
+        pageHeading: 'My Profile',
+        backBtn: 'Back',
+        defaultUser: 'User',
+        labelName: 'Full Name',
+        placeholderName: 'Enter your name',
+        labelPhone: 'Phone Number',
+        placeholderPhone: 'e.g., +251 9...',
+        labelRole: 'Account Role',
+        labelArea: 'Area / Variety Zone',
+        changeAvatar: 'Change Profile Picture',
+        saveBtn: 'Save Profile',
+        roleDual: 'Addis Ababa Dealer (Hirna & Masala)',
+        roleDealer: 'Dealer / Dalala',
+        roleFarmer: 'Farmer',
+        metaDualRole: 'ADDIS ABABA DEALER',
+        metaDealerRole: 'DEALER / DALALA',
+        metaFarmerRole: 'FARMER',
+        areaDual: 'Hirna & Masala (Both)',
+        areaMasala: 'Masala / Maslala',
+        areaHirna: 'Hirna',
+        metaDualArea: 'HIRNA & MASALA',
+        metaMasalaArea: 'MASALA / MASLALA',
+        metaHirnaArea: 'HIRNA',
+        savedServer: 'Profile saved! Opening your dashboard...',
+        savedLocalOnly: 'Saved locally (check backend /api/users endpoint if needed).',
+        savedSession: 'Saved in browser session. Opening your dashboard...',
+        avatarTooLarge: 'Image file is too large for browser storage.'
+      },
+      am: {
+        pageTitle: 'መገለጫ — Cash Crop',
+        pageHeading: 'የእኔ መገለጫ',
+        backBtn: 'ተመለስ',
+        defaultUser: 'ተጠቃሚ',
+        labelName: 'ሙሉ ስም',
+        placeholderName: 'ስምዎን ያስገቡ',
+        labelPhone: 'ስልክ ቁጥር',
+        placeholderPhone: 'ለምሳሌ +251 9...',
+        labelRole: 'የመለያ ሚና',
+        labelArea: 'አካባቢ / የዝርያ ክልል',
+        changeAvatar: 'የመገለጫ ፎቶ ይቀይሩ',
+        saveBtn: 'መገለጫ ያስቀምጡ',
+        roleDual: 'የአዲስ አበባ ነጋዴ (ሂርና እና ማሳላ)',
+        roleDealer: 'ነጋዴ / ደላላ',
+        roleFarmer: 'ገበሬ',
+        metaDualRole: 'የአዲስ አበባ ነጋዴ',
+        metaDealerRole: 'ነጋዴ / ደላላ',
+        metaFarmerRole: 'ገበሬ',
+        areaDual: 'ሂርና እና ማሳላ (ሁለቱም)',
+        areaMasala: 'ማሳላ / ማስላላ',
+        areaHirna: 'ሂርና',
+        metaDualArea: 'ሂርና እና ማሳላ',
+        metaMasalaArea: 'ማሳላ / ማስላላ',
+        metaHirnaArea: 'ሂርና',
+        savedServer: 'መገለጫ ተቀምጧል! ዳሽቦርድዎን በመክፈት ላይ...',
+        savedLocalOnly: 'በመሳሪያው ላይ ተቀምጧል (የ/api/users ሰርቨር ያረጋግጡ)።',
+        savedSession: 'በብራውዘር ተቀምጧል። ዳሽቦርድዎን በመክፈት ላይ...',
+        avatarTooLarge: 'የፎቶው መጠን ለብራውዘር ማከማቻ በጣም ትልቅ ነው።'
+      },
+      om: {
+        pageTitle: 'Piroofaayilii — Cash Crop',
+        pageHeading: 'Piroofaayilii Koo',
+        backBtn: 'Duubatti',
+        defaultUser: 'Fayyadamaa',
+        labelName: 'Maqaa Guutuu',
+        placeholderName: 'Maqaa keessan galchaa',
+        labelPhone: 'Lakkoofsa Bilbilaa',
+        placeholderPhone: 'fkn. +251 9...',
+        labelRole: 'Gahee Herregaa',
+        labelArea: 'Naannoo / Gosa Oomishaa',
+        changeAvatar: 'Suuraa Piroofaayilii Jijjiiri',
+        saveBtn: 'Piroofaayilii Olkaa\'i',
+        roleDual: 'Daldalaa Finfinnee (Hirnaa fi Masalaa)',
+        roleDealer: 'Daldalaa / Dallaala',
+        roleFarmer: 'Qonnaa bulaa',
+        metaDualRole: 'DALDALAA FINFINNEE',
+        metaDealerRole: 'DALDALAA / DALLAALA',
+        metaFarmerRole: 'QONNAA BULAA',
+        areaDual: 'Hirnaa fi Masalaa (Lamaanuu)',
+        areaMasala: 'Masalaa / Maslaalaa',
+        areaHirna: 'Hirnaa',
+        metaDualArea: 'HIRNAA FI MASALAA',
+        metaMasalaArea: 'MASALAA / MASLAALAA',
+        metaHirnaArea: 'HIRNAA',
+        savedServer: 'Piroofaayiliin olkaa\'ameera! Daashboordii keessan banamaa jira...',
+        savedLocalOnly: 'Naannoo bilbilaa irratti olkaa\'ameera (endpoint /api/users mirkaneessaa).',
+        savedSession: 'Biraawuzerii keessatti olkaa\'ameera. Daashboordii banamaa jira...',
+        avatarTooLarge: 'Suuraan kun kuusaa biraawuzeriif baay\'ee guddaadha.'
+      }
+    };
+
+    function getCurrentLang() {
+      return localStorage.getItem('cashCropLang') || 'en';
+    }
+
+    function getCurrentDict() {
+      const lang = getCurrentLang();
+      return translations[lang] || translations.en;
+    }
+
+    function loadCurrentUser() {
+      try {
+        const fromSession = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+        if (fromSession && (fromSession.name || fromSession.phone || fromSession.role || fromSession.area)) {
+          return fromSession;
+        }
+      } catch (_) {}
+
+      try {
+        const fromLocal = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (fromLocal && (fromLocal.name || fromLocal.phone || fromLocal.role || fromLocal.area)) {
+          return fromLocal;
+        }
+      } catch (_) {}
+
+      const first = (localStorage.getItem('userFirstName') || '').trim();
+      const last = (localStorage.getItem('userLastName') || '').trim();
+      const combinedName = `${first} ${last}`.trim();
+      const dict = getCurrentDict();
+
+      return {
+        name: combinedName || localStorage.getItem('username') || dict.defaultUser,
+        phone: localStorage.getItem('userPhone') || '',
+        role: localStorage.getItem('userRole') || 'farmer',
+        area: localStorage.getItem('userArea') || 'hirna',
+        bio: ''
+      };
+    }
+
+    function isAddisDualDealer(user) {
+      const safeUser = user || {};
+      const role = String(safeUser.role || '').trim().toLowerCase();
+      const area = String(safeUser.area || '').trim().toLowerCase();
+      return role === 'addis_dealer' || role === 'mhd' || area === 'both' || (area.includes('hirna') && area.includes('mas'));
+    }
+
+    function getDashboardUrl(user) {
+      const safeUser = user || {};
+      if (isAddisDualDealer(safeUser)) {
+        return 'masala_hirna/mhd.html';
+      }
+      const area = String(safeUser.area || '').toLowerCase();
+      const role = String(safeUser.role || '').toLowerCase();
+      const isMasala = area.includes('mas');
+      const isDealer = role.includes('deal') || role.toUpperCase() === 'DALALA';
+
+      if (isMasala) {
+        return isDealer ? 'masala/md.html' : 'masala/mf.html';
+      }
+      return isDealer ? 'hirna/hd.html' : 'hirna/hf.html';
+    }
+
+    function renderProfileSummary(user) {
+      const dict = getCurrentDict();
+      const safeUser = user || {};
+      const name = String(safeUser.name || safeUser.username || dict.defaultUser).trim() || dict.defaultUser;
+      const phone = String(safeUser.phone || '').trim();
+      const role = String(safeUser.role || '').trim();
+      const area = String(safeUser.area || '').trim();
+      const bio = String(safeUser.bio || '').trim();
+      const dualDealer = isAddisDualDealer(safeUser);
+      const isDealer = role.toLowerCase().includes('deal') || role.toUpperCase() === 'DALALA';
+      const isMasala = area.toLowerCase().includes('mas');
+
+      const initials = name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join('') || 'U';
+
+      const initialsEl = document.getElementById('profile-initials');
+      const savedAvatar = localStorage.getItem('profileAvatar');
+      if (initialsEl) {
+        if (savedAvatar) {
+          initialsEl.style.backgroundImage = `url('${savedAvatar}')`;
+          initialsEl.style.backgroundSize = 'cover';
+          initialsEl.style.backgroundPosition = 'center';
+          initialsEl.textContent = '';
+        } else {
+          initialsEl.style.backgroundImage = '';
+          initialsEl.textContent = initials;
+        }
+      }
+
+      const displayNameEl = document.getElementById('display-name');
+      if (displayNameEl) displayNameEl.textContent = name;
+
+      const displayMetaEl = document.getElementById('display-meta');
+      if (displayMetaEl) {
+        const roleLabel = dualDealer
+          ? dict.metaDualRole
+          : (isDealer ? dict.metaDealerRole : (role ? role.toUpperCase() : dict.metaFarmerRole));
+        const areaLabel = dualDealer
+          ? dict.metaDualArea
+          : (isMasala ? dict.metaMasalaArea : (area ? area.toUpperCase() : dict.metaHirnaArea));
+        displayMetaEl.textContent = `${roleLabel} · ${areaLabel}`;
+      }
+
+      const nameInput = document.getElementById('profile-name');
+      if (nameInput) nameInput.value = name;
+
+      const phoneInput = document.getElementById('profile-phone');
+      if (phoneInput) phoneInput.value = phone;
+
+      const staticRoleEl = document.getElementById('static-role');
+      if (staticRoleEl) {
+        staticRoleEl.textContent = dualDealer
+          ? dict.roleDual
+          : (isDealer ? dict.roleDealer : dict.roleFarmer);
+      }
+
+      const staticAreaEl = document.getElementById('static-area');
+      if (staticAreaEl) {
+        staticAreaEl.textContent = dualDealer
+          ? dict.areaDual
+          : (isMasala ? dict.areaMasala : dict.areaHirna);
+      }
+
+      const bioInput = document.getElementById('profile-bio');
+      if (bioInput) bioInput.value = bio;
+    }
+
+    let currentUser = loadCurrentUser();
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      localStorage.setItem('cashCropLang', lang);
+      renderProfileSummary(currentUser);
+    }
+
+    const langSelect = document.getElementById('languageSelect');
+    const savedLang = getCurrentLang();
+    if (langSelect) {
+      langSelect.value = savedLang;
+      applyLanguage(savedLang);
+      langSelect.addEventListener('change', (e) => {
+        applyLanguage(e.target.value);
+      });
+    } else {
+      renderProfileSummary(currentUser);
+    }
+
+    const profileForm = document.getElementById('profile-form');
+    if (profileForm) {
+      profileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dict = getCurrentDict();
+        const statusEl = document.getElementById('profile-status');
+
+        const roleInput = document.getElementById('profile-role');
+        const areaInput = document.getElementById('profile-area');
+
+        const updatedUser = {
+          ...currentUser,
+          name: (document.getElementById('profile-name')?.value || '').trim(),
+          phone: (document.getElementById('profile-phone')?.value || '').trim(),
+          role: roleInput ? roleInput.value : currentUser.role,
+          area: areaInput ? areaInput.value : currentUser.area,
+          bio: (document.getElementById('profile-bio')?.value || '').trim()
+        };
+
+        currentUser = updatedUser;
+        sessionStorage.setItem('currentUser', JSON.stringify(updatedUser));
+        localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+        if (updatedUser.role) {
+          localStorage.setItem('userRole', updatedUser.role);
+        }
+        if (updatedUser.area) {
+          localStorage.setItem('userArea', updatedUser.area);
+        }
+        if (updatedUser.name) {
+          localStorage.setItem('username', updatedUser.name);
+        }
+        if (updatedUser.phone) {
+          localStorage.setItem('userPhone', updatedUser.phone);
+        }
+
+        renderProfileSummary(updatedUser);
+
+        try {
+          const res = await fetch('/api/users', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedUser)
+          });
+          if (statusEl) {
+            statusEl.textContent = res.ok ? dict.savedServer : dict.savedLocalOnly;
+          }
+        } catch (_) {
+          if (statusEl) {
+            statusEl.textContent = dict.savedSession;
+          }
+        }
+
+        const targetUrl = getDashboardUrl(updatedUser);
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 400);
+      });
+    }
+
+    const avatarInput = document.getElementById('profile-avatar');
+    const avatarCircle = document.getElementById('profile-initials');
+
+    if (avatarInput && avatarCircle) {
+      avatarInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          const dataUrl = event.target.result;
+          try {
+            localStorage.setItem('profileAvatar', dataUrl);
+            avatarCircle.style.backgroundImage = `url('${dataUrl}')`;
+            avatarCircle.style.backgroundSize = 'cover';
+            avatarCircle.style.backgroundPosition = 'center';
+            avatarCircle.textContent = '';
+          } catch (err) {
+            console.error('Avatar storage error:', err);
+            const dict = getCurrentDict();
+            const statusEl = document.getElementById('profile-status');
+            if (statusEl) {
+              statusEl.textContent = dict.avatarTooLarge;
+            }
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  </script>
+</body>
+</html>

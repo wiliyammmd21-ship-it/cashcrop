@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="WILIYAM MMD">
+  <title>Sign Up - Cash Crop!</title>
+  <link rel="stylesheet" href="main.css" />
+  <style>
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lang-selector {
+      display: flex;
+      align-items: center;
+    }
+    .lang-selector select {
+      background: #1a1a1a;
+      color: aqua;
+      border: 1px solid aqua;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-selector select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">Cash Crop!</div>
+      <div class="lang-selector">
+        <select id="languageSelect" aria-label="Select Language">
+          <option value="en">English</option>
+          <option value="am">አማርኛ</option>
+          <option value="om">Afaan Oromoo</option>
+        </select>
+      </div>
+    </nav>
+  </header>
+
+  <main class="auth-container">
+    <fieldset class="auth-box">
+      <legend data-i18n="legendCreate">Create An Account</legend>
+
+      <form id="signupForm" class="auth-form">
+        <div class="form-group">
+          <label for="phone" data-i18n="labelPhone">Phone number:</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="e.g. 0987654321"
+            data-i18n-placeholder="placeholderPhone"
+            required
+            oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="role" data-i18n="labelRole">I am a:</label>
+          <select name="role" id="role" required>
+            <option value="" data-i18n="roleSelect">Select your role</option>
+            <option value="farmer" data-i18n="roleFarmer">Farmer</option>
+            <option value="dalala" data-i18n="roleDalala">Dalala</option>
+            <option value="addis_dealer" data-i18n="roleAddis">Addis Ababa Dealer (Hirna &amp; Masala)</option>
+          </select>
+        </div>
+
+        <div id="areaGroup" class="form-group" style="display: none;">
+          <label for="area" data-i18n="labelArea">Select area (Hirna, Masala):</label>
+          <select name="area" id="area">
+            <option value="" data-i18n="areaSelect">Select area</option>
+            <option value="hirna" data-i18n="areaHirna">Hirna</option>
+            <option value="masala" data-i18n="areaMasala">Masala</option>
+          </select>
+        </div>
+
+        <div id="referralGroup" class="form-group" style="display: none;">
+          <label for="referralCode" data-i18n="labelReferral">Broker Referral Code (optional):</label>
+          <input
+            type="text"
+            id="referralCode"
+            name="referralCode"
+            placeholder="e.g. BRK-1234"
+            data-i18n-placeholder="placeholderReferral"
+            oninput="this.value = this.value.toUpperCase();"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password" data-i18n="labelPassword">Password:</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password"
+            data-i18n-placeholder="placeholderPassword"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="firstName" data-i18n="labelFirstName">First Name:</label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            placeholder="Enter your first name"
+            data-i18n-placeholder="placeholderFirstName"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="lastName" data-i18n="labelLastName">Last Name:</label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            placeholder="Enter your last name"
+            data-i18n-placeholder="placeholderLastName"
+            required
+          />
+        </div>
+
+        <button type="submit" class="submit-btn" data-i18n="btnSignup">Sign up</button>
+
+        <p class="switch-auth">
+          <span data-i18n="haveAccount">Already have an account?</span>
+          <a href="login.html" data-i18n="linkLogin">Login here</a>
+        </p>
+      </form>
+    </fieldset>
+  </main>
+
+  <script>
+    const translations = {
+      en: {
+        pageTitle: 'Sign Up - Cash Crop!',
+        legendCreate: 'Create An Account',
+        labelPhone: 'Phone number:',
+        placeholderPhone: 'e.g. 0987654321',
+        labelRole: 'I am a:',
+        roleSelect: 'Select your role',
+        roleFarmer: 'Farmer',
+        roleDalala: 'Dalala',
+        roleAddis: 'Addis Ababa Dealer (Hirna & Masala)',
+        labelArea: 'Select area (Hirna, Masala):',
+        areaSelect: 'Select area',
+        areaHirna: 'Hirna',
+        areaMasala: 'Masala',
+        labelReferral: 'Broker Referral Code (optional):',
+        placeholderReferral: 'e.g. BRK-1234',
+        labelPassword: 'Password:',
+        placeholderPassword: 'Create a password',
+        labelFirstName: 'First Name:',
+        placeholderFirstName: 'Enter your first name',
+        labelLastName: 'Last Name:',
+        placeholderLastName: 'Enter your last name',
+        btnSignup: 'Sign up',
+        haveAccount: 'Already have an account?',
+        linkLogin: 'Login here',
+        missingRoleArea: 'Please select both your role and area (Hirna or Masala).',
+        signupFailed: 'Sign up failed.',
+        serverError: 'Could not reach the server.'
+      },
+      am: {
+        pageTitle: 'ይመዝገቡ - Cash Crop!',
+        legendCreate: 'መለያ ይፍጠሩ',
+        labelPhone: 'ስልክ ቁጥር:',
+        placeholderPhone: 'ለምሳሌ 0987654321',
+        labelRole: 'እኔ ነኝ:',
+        roleSelect: 'ሚናዎን ይምረጡ',
+        roleFarmer: 'ገበሬ',
+        roleDalala: 'ደላላ',
+        roleAddis: 'የአዲስ አበባ ነጋዴ (ሂርና እና ማሳላ)',
+        labelArea: 'አካባቢ ይምረጡ (ሂርና፣ ማሳላ):',
+        areaSelect: 'አካባቢ ይምረጡ',
+        areaHirna: 'ሂርና',
+        areaMasala: 'ማሳላ',
+        labelReferral: 'የደላላ/ብሮከር ማጣቀሻ ኮድ (አማራጭ):',
+        placeholderReferral: 'ለምሳሌ BRK-1234',
+        labelPassword: 'የይለፍ ቃል:',
+        placeholderPassword: 'የይለፍ ቃል ይፍጠሩ',
+        labelFirstName: 'የመጀመሪያ ስም:',
+        placeholderFirstName: 'የመጀመሪያ ስምዎን ያስገቡ',
+        labelLastName: 'የአባት ስም:',
+        placeholderLastName: 'የአባት ስምዎን ያስገቡ',
+        btnSignup: 'ይመዝገቡ',
+        haveAccount: 'ቀድሞ መለያ አለዎት?',
+        linkLogin: 'እዚህ ይግቡ',
+        missingRoleArea: 'እባክዎ ሚናዎን እና አካባቢዎን (ሂርና ወይም ማሳላ) ይምረጡ።',
+        signupFailed: 'ምዝገባ አልተሳካም።',
+        serverError: 'ከሰርቨር ጋር መገናኘት አልተቻለም።'
+      },
+      om: {
+        pageTitle: 'Galmaa\'i - Cash Crop!',
+        legendCreate: 'Herrega Uumi',
+        labelPhone: 'Lakkoofsa bilbilaa:',
+        placeholderPhone: 'fkn. 0987654321',
+        labelRole: 'Ani:',
+        roleSelect: 'Gahee keessan filadhaa',
+        roleFarmer: 'Qonnaa bulaa',
+        roleDalala: 'Dallaala',
+        roleAddis: 'Daldalaa Finfinnee (Hirnaa fi Masalaa)',
+        labelArea: 'Naannoo filadhaa (Hirnaa, Masalaa):',
+        areaSelect: 'Naannoo filadhaa',
+        areaHirna: 'Hirnaa',
+        areaMasala: 'Masalaa',
+        labelReferral: 'Koodii qindeessaa/brookerii (filannoo):',
+        placeholderReferral: 'fkn. BRK-1234',
+        labelPassword: 'Jecha icciitii:',
+        placeholderPassword: 'Jecha icciitii uumi',
+        labelFirstName: 'Maqaa:',
+        placeholderFirstName: 'Maqaa keessan galchaa',
+        labelLastName: 'Maqaa abbaa:',
+        placeholderLastName: 'Maqaa abbaa keessan galchaa',
+        btnSignup: 'Galmaa\'i',
+        haveAccount: 'Dursee herrega qabduu?',
+        linkLogin: 'Asiin seeni',
+        missingRoleArea: 'Maaloo gahee fi naannoo keessan (Hirnaa ykn Masalaa) filadhaa.',
+        signupFailed: 'Galmeen hin milkoofne.',
+        serverError: 'Sarvarii waliin walqunnamuun hin danda\'amne.'
+      }
+    };
+
+    const langSelect = document.getElementById('languageSelect');
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      localStorage.setItem('cashCropLang', lang);
+    }
+
+    const savedLang = localStorage.getItem('cashCropLang') || 'en';
+    if (langSelect) {
+      langSelect.value = savedLang;
+      applyLanguage(savedLang);
+      langSelect.addEventListener('change', (e) => {
+        applyLanguage(e.target.value);
+      });
+    }
+
+    const roleSelect = document.getElementById("role");
+    const areaGroup = document.getElementById("areaGroup");
+    const areaSelect = document.getElementById("area");
+    const referralGroup = document.getElementById("referralGroup");
+    const referralInput = document.getElementById("referralCode");
+    const signupForm = document.getElementById("signupForm");
+
+    function syncRoleFields() {
+      const role = roleSelect.value;
+      if (role === "farmer" || role === "dalala") {
+        areaGroup.style.display = "block";
+        areaSelect.required = true;
+      } else {
+        areaGroup.style.display = "none";
+        areaSelect.required = false;
+        areaSelect.value = role === "addis_dealer" ? "both" : "";
+      }
+
+      if (role === "farmer") {
+        referralGroup.style.display = "block";
+      } else {
+        referralGroup.style.display = "none";
+        referralInput.value = "";
+      }
+    }
+
+    roleSelect.addEventListener("change", syncRoleFields);
+
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const currentLang = localStorage.getItem('cashCropLang') || 'en';
+      const dict = translations[currentLang] || translations.en;
+      const role = roleSelect.value;
+      const area = role === "addis_dealer" ? "both" : areaSelect.value;
+
+      if (!role || ((role === "farmer" || role === "dalala") && !area)) {
+        alert(dict.missingRoleArea);
+        return;
+      }
+
+      const firstName = document.getElementById("firstName").value.trim();
+      const lastName = document.getElementById("lastName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const password = document.getElementById("password").value;
+      const fullName = `${firstName} ${lastName}`.trim();
+      const referralCode = role === "farmer" ? referralInput.value.trim().toUpperCase() : "";
+
+      const newUser = {
+        name: fullName,
+        username: fullName,
+        firstName,
+        lastName,
+        phone,
+        password,
+        role,
+        area,
+        ...(referralCode ? { referralCode } : {})
+      };
+
+      try {
+        const res = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newUser)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || data.message || dict.signupFailed);
+          return;
+        }
+
+        const createdUser = {
+          walletBalance: 0,
+          unpaidAmount: 0,
+          frozen: false,
+          ...(data.user || newUser),
+          role: (data.user && data.user.role) || role,
+          area: (data.user && data.user.area) || area
+        };
+
+        localStorage.setItem("userRole", createdUser.role);
+        localStorage.setItem("userArea", createdUser.area);
+        localStorage.setItem("userPhone", createdUser.phone || phone);
+        localStorage.setItem("userFirstName", createdUser.firstName || firstName);
+        localStorage.setItem("userLastName", createdUser.lastName || lastName);
+        localStorage.setItem("username", createdUser.name || fullName);
+        localStorage.setItem("currentUser", JSON.stringify(createdUser));
+        sessionStorage.setItem("currentUser", JSON.stringify(createdUser));
+
+        window.location.href = "nationalid.html";
+      } catch (err) {
+        console.error("Signup error:", err);
+        alert(dict.serverError);
+      }
+    });
+  </script>
+</body>
+</html>

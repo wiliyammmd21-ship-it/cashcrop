@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="WILIYAM MMD">
+  <title>About Us - Cash Crop!</title>
+  <link rel="icon" href="html5.png" type="image/png">
+  <link rel="stylesheet" href="main.css">
+  <style>
+    .lang-selector {
+      display: flex;
+      align-items: center;
+      margin-left: 10px;
+    }
+    .lang-selector select {
+      background: #1a1a1a;
+      color: aqua;
+      border: 1px solid aqua;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-selector select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="aboutus-page">
+  <header>
+    <nav class="navbar">
+      <div class="logo">Cash Crop!</div>
+      <ul class="nav-links">
+        <li><a href="login.html" data-i18n="navHome">Home</a></li>
+        <li><a href="about.html" data-i18n="navContact">Contact</a></li>
+        <li><a href="aboutus.html" data-i18n="navAboutUs">About Us</a></li>
+        <li class="lang-selector">
+          <select id="languageSelect" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+            <option value="om">Afaan Oromoo</option>
+          </select>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <h1 data-i18n="headingAbout">About Us</h1>
+  <div class="aboutus-content">
+    <p data-i18n="pWelcome">Welcome to Cash Crop! We are a platform that connects farmers and dalalas directly for Jimaa deals.</p>
+    <p data-i18n="pMission">Our mission is to provide a seamless experience for both farmers and dalalas, ensuring fair trade and better communication.</p>
+    <p>
+      <span data-i18n="pContactPrefix">For any inquiries or support, please contact us at</span>
+      <a href="mailto:wiliyammmd@21mail.com" data-i18n="pContactLink">our email address</a>.
+    </p>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        pageTitle: 'About Us - Cash Crop!',
+        navHome: 'Home',
+        navContact: 'Contact',
+        navAboutUs: 'About Us',
+        headingAbout: 'About Us',
+        pWelcome: 'Welcome to Cash Crop! We are a platform that connects farmers and dalalas directly for Jimaa deals.',
+        pMission: 'Our mission is to provide a seamless experience for both farmers and dalalas, ensuring fair trade and better communication.',
+        pContactPrefix: 'For any inquiries or support, please contact us at',
+        pContactLink: 'our email address'
+      },
+      am: {
+        pageTitle: 'ስለ እኛ - Cash Crop!',
+        navHome: 'መነሻ',
+        navContact: 'አግኙን',
+        navAboutUs: 'ስለ እኛ',
+        headingAbout: 'ስለ እኛ',
+        pWelcome: 'ወደ Cash Crop! እንኳን በደህና መጡ። ገበሬዎችን እና ደላሎችን በቀጥታ ለጅማ ግብይት የምናገናኝ መድረክ ነን።',
+        pMission: 'ተልዕኳችን ለገበሬዎችም ለደላሎችም ቀላል ተሞክሮ መስጠት፣ ፍትሃዊ ንግድ እና የተሻለ ግንኙነት ማረጋገጥ ነው።',
+        pContactPrefix: 'ለማንኛውም ጥያቄ ወይም ድጋፍ በዚህ ይላኩልን፡',
+        pContactLink: 'የኢሜይል አድራሻችን'
+      },
+      om: {
+        pageTitle: 'Waa\'ee Keenyaa - Cash Crop!',
+        navHome: 'Mana',
+        navContact: 'Nu Quunnamaa',
+        navAboutUs: 'Waa\'ee Keenyaa',
+        headingAbout: 'Waa\'ee Keenyaa',
+        pWelcome: 'Cash Crop! irratti baga nagaan dhuftan. Nuti waltajjii qonnaa bultootaa fi dallaaltota kallattiin wal qunnamsiisudha.',
+        pMission: 'Kaayyoon keenya qonnaa bultootaa fi dallaaltotaaf muuxannoo salphaa kennuu, daldala haqa qabeessaa fi qunnamtii fooyya\'aa mirkaneessuudha.',
+        pContactPrefix: 'Gaaffii yookaan deeggarsaaf nu quunnamaa:',
+        pContactLink: 'teessoo imeelii keenyaa'
+      }
+    };
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      localStorage.setItem('cashCropLang', lang);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const langSelect = document.getElementById('languageSelect');
+      const savedLang = localStorage.getItem('cashCropLang') || 'en';
+      if (langSelect) {
+        langSelect.value = savedLang;
+        langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+      }
+      applyLanguage(savedLang);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="WILIYAM MMD">
+  <title>Contact - Cash Crop!</title>
+  <link rel="stylesheet" href="main.css">
+  <style>
+    .lang-selector {
+      display: flex;
+      align-items: center;
+      margin-left: 10px;
+    }
+    .lang-selector select {
+      background: #1a1a1a;
+      color: aqua;
+      border: 1px solid aqua;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-selector select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">Cash Crop!</div>
+      <ul class="nav-links">
+        <li><a href="#" onclick="goHome(); return false;" data-i18n="navHome">Home</a></li>
+        <li><a href="contact.html" data-i18n="navContact">Contact</a></li>
+        <li><a href="login.html" data-i18n="navLogout">Logout</a></li>
+        <li class="lang-selector">
+          <select id="languageSelect" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+            <option value="om">Afaan Oromoo</option>
+          </select>
+        </li>
+      </ul>
+      <a href="deposit.html" id="walletBadge" class="wallet-badge" title="Click to Deposit ETB">0 ETB</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="gm">
+      <ul>
+        <li>
+          <span data-i18n="emailPrefix">Contact us at</span>
+          <a href="mailto:wiliyam@gmail.com" data-i18n="emailLink">our email address</a>.
+        </li>
+        <br>
+        <li>
+          <span data-i18n="phonePrefix">Dial</span>
+          <a href="tel:+251949637375" data-i18n="phoneLink">our phone number</a>.
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+  <script>
+    const translations = {
+      en: {
+        pageTitle: 'Contact - Cash Crop!',
+        navHome: 'Home',
+        navContact: 'Contact',
+        navLogout: 'Logout',
+        walletTitle: 'Click to Deposit ETB',
+        emailPrefix: 'Contact us at',
+        emailLink: 'our email address',
+        phonePrefix: 'Dial',
+        phoneLink: 'our phone number'
+      },
+      am: {
+        pageTitle: 'አግኙን - Cash Crop!',
+        navHome: 'መነሻ',
+        navContact: 'አግኙን',
+        navLogout: 'ውጣ',
+        walletTitle: 'ETB ለማስገባት ይጫኑ',
+        emailPrefix: 'በዚህ ኢሜይል ያግኙን፡',
+        emailLink: 'የኢሜይል አድራሻችን',
+        phonePrefix: 'ይደውሉ፡',
+        phoneLink: 'የስልክ ቁጥራችን'
+      },
+      om: {
+        pageTitle: 'Nu Quunnamaa - Cash Crop!',
+        navHome: 'Mana',
+        navContact: 'Nu Quunnamaa',
+        navLogout: 'Ba\'i',
+        walletTitle: 'ETB galchuuf cuqaasi',
+        emailPrefix: 'Imeelii kanaan nu quunnamaa:',
+        emailLink: 'teessoo imeelii keenyaa',
+        phonePrefix: 'Bilbilaa:',
+        phoneLink: 'lakkoofsa bilbila keenyaa'
+      }
+    };
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const badge = document.getElementById('walletBadge');
+      if (badge) badge.title = dict.walletTitle;
+
+      localStorage.setItem('cashCropLang', lang);
+    }
+
+    function goHome() {
+      if (document.referrer && document.referrer !== window.location.href) {
+        window.history.back();
+      } else {
+        window.location.href = 'home.html';
+      }
+    }
+
+    function getCurrentUserForWallet() {
+      try {
+        return JSON.parse(sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser') || '{}');
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function getUserBalanceKey() {
+      const user = getCurrentUserForWallet();
+      const id = String(user.phone || user.id || user.name || user.username || 'default').trim().toLowerCase();
+      return `userBalance_${id}`;
+    }
+
+    function syncWalletBadge() {
+      const badge = document.getElementById('walletBadge');
+      if (!badge) return;
+      const user = getCurrentUserForWallet();
+      const raw =
+        localStorage.getItem(getUserBalanceKey()) ??
+        localStorage.getItem('walletBalance') ??
+        localStorage.getItem('userBalance') ??
+        user.walletBalance ??
+        user.balance ??
+        0;
+      const num = Math.max(0, Number(String(raw).replace(/[^0-9.-]/g, '')) || 0);
+      badge.textContent = `${num.toLocaleString('en-US')} ETB`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const langSelect = document.getElementById('languageSelect');
+      const savedLang = localStorage.getItem('cashCropLang') || 'en';
+      if (langSelect) {
+        langSelect.value = savedLang;
+        langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+      }
+      applyLanguage(savedLang);
+      syncWalletBadge();
+    });
+
+    window.addEventListener('pageshow', syncWalletBadge);
+    window.addEventListener('storage', (e) => {
+      if (e.key === getUserBalanceKey() || e.key === 'walletBalance' || e.key === 'userBalance') {
+        syncWalletBadge();
+      }
+    });
+  </script>
+</body>
+</html>

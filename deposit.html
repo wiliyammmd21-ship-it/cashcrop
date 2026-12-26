@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="WILIYAM MMD" />
+  <title>Wallet Deposit &amp; Withdraw - Cash Crop!</title>
+  <link rel="stylesheet" href="main.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 1rem;
+      font-family: Arial, sans-serif;
+      background-color: #12181b;
+      color: #f0f4f8;
+    }
+    .wallet-container {
+      max-width: 650px;
+      margin: 1.5rem auto;
+      padding: 1.5rem;
+      background-color: #182226;
+      border: 1px solid #2b3b42;
+      border-radius: 12px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .top-bar h2 {
+      margin: 0;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .lang-selector select {
+      background: #11191c;
+      color: #00ffff;
+      border: 1px solid #00ffff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-selector select option {
+      background: #11191c;
+      color: #ffffff;
+    }
+    .balance-card {
+      padding: 1.25rem;
+      border-radius: 10px;
+      background-color: #11191c;
+      border: 1px solid #2b3b42;
+      margin-bottom: 1.25rem;
+    }
+    .balance-card small {
+      color: #9fb2ba;
+      letter-spacing: 0.05em;
+    }
+    .balance-amount {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #ffd54f;
+      margin-top: 0.35rem;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+      background-color: #11191c;
+      padding: 0.35rem;
+      border-radius: 10px;
+      border: 1px solid #2b3b42;
+    }
+    .mode-switch.dealer-mode {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .mode-btn {
+      padding: 0.65rem;
+      border: none;
+      border-radius: 8px;
+      background-color: transparent;
+      color: #9fb2ba;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background-color: #00ffff;
+      color: #0d1417;
+    }
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .method-btn {
+      padding: 0.9rem;
+      text-align: left;
+      border-radius: 10px;
+      border: 1px solid #354952;
+      background-color: #11191c;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .method-btn.active,
+    .method-btn:hover {
+      border-color: #00ffff;
+    }
+    .method-btn span {
+      display: block;
+      font-size: 0.8rem;
+      color: #9fb2ba;
+      margin-top: 0.25rem;
+    }
+    .tx-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .tx-form input {
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #354952;
+      background-color: #11191c;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+    .submit-btn {
+      padding: 0.85rem;
+      border-radius: 8px;
+      border: none;
+      background-color: #00ffff;
+      color: #0d1417;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .submit-btn.withdraw-mode {
+      background-color: #ffd54f;
+      color: #0d1417;
+    }
+    .submit-btn.send-mode {
+      background-color: #69f0ae;
+      color: #0d1417;
+    }
+    .quick-amounts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .quick-btn {
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid #354952;
+      background-color: #11191c;
+      color: #00ffff;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .quick-btn:hover {
+      border-color: #00ffff;
+    }
+    .history-box {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #2b3b42;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      margin-top: 0.5rem;
+      border-radius: 8px;
+      background-color: #11191c;
+      font-size: 0.9rem;
+    }
+    .amount-deposit {
+      color: #00ffff;
+    }
+    .amount-withdraw {
+      color: #ffd54f;
+    }
+    .amount-send {
+      color: #69f0ae;
+    }
+  </style>
+</head>
+<body>
+  <main class="wallet-container">
+    <div class="top-bar">
+      <h2 id="pageTitle" data-i18n="titleDeposit">Deposit</h2>
+      <div class="top-actions">
+        <div class="lang-selector">
+          <select id="languageSelect" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+            <option value="om">Afaan Oromoo</option>
+          </select>
+        </div>
+        <a href="#" id="backToDash" style="color: #00ffff; text-decoration: none;" data-i18n="btnBack">← Back</a>
+      </div>
+    </div>
+
+    <div class="balance-card">
+      <small data-i18n="balanceLabel">WALLET BALANCE</small>
+      <div id="walletBalanceDisplay" class="balance-amount">0 ETB</div>
+    </div>
+
+    <div id="modeSwitch" class="mode-switch" role="tablist" aria-label="Wallet action">
+      <button type="button" id="tabDeposit" class="mode-btn active" onclick="setMode('deposit')" data-i18n="tabDeposit">Deposit</button>
+      <button type="button" id="tabWithdraw" class="mode-btn" onclick="setMode('withdraw')" data-i18n="tabWithdraw">Withdraw</button>
+      <button type="button" id="tabSend" class="mode-btn" onclick="setMode('send')" style="display: none;" data-i18n="tabSend">Send Money</button>
+    </div>
+
+    <div id="methodsSection">
+      <p id="methodSectionLabel" style="margin-bottom: 0.6rem; font-weight: bold;" data-i18n="methodLabel">1. Select Bank or Mobile Money (ETB)</p>
+      <div class="methods-grid">
+        <button type="button" class="method-btn active" onclick="selectMethod(this, 'CBE')">
+          <strong data-i18n="methodCBE">CBE</strong>
+          <span data-i18n="subCBE">CBE Transfer</span>
+        </button>
+        <button type="button" class="method-btn" onclick="selectMethod(this, 'Telebirr')">
+          <strong data-i18n="methodTelebirr">Telebirr</strong>
+          <span data-i18n="subTelebirr">Mobile Money</span>
+        </button>
+        <button type="button" class="method-btn" onclick="selectMethod(this, 'Dashen Bank')">
+          <strong data-i18n="methodDashen">Dashen Bank</strong>
+          <span data-i18n="subDashen">Bank Transfer</span>
+        </button>
+        <button type="button" class="method-btn" onclick="selectMethod(this, 'Awash Bank')">
+          <strong data-i18n="methodAwash">Awash Bank</strong>
+          <span data-i18n="subAwash">National Transfer</span>
+        </button>
+      </div>
+    </div>
+
+    <form id="walletForm" class="tx-form">
+      <div class="quick-amounts">
+        <button type="button" class="quick-btn" onclick="setQuickAmount(500)">+500 ETB</button>
+        <button type="button" class="quick-btn" onclick="setQuickAmount(1000)">+1,000 ETB</button>
+        <button type="button" class="quick-btn" onclick="setQuickAmount(5000)">+5,000 ETB</button>
+        <button type="button" class="quick-btn" onclick="setQuickAmount(10000)">+10,000 ETB</button>
+      </div>
+      <input type="text" id="txRecipient" style="display: none;" placeholder="Recipient phone or name" data-i18n-placeholder="placeholderRecipient" />
+      <input type="number" id="txAmount" min="10" step="1" placeholder="Enter amount in ETB (e.g. 1000)" data-i18n-placeholder="placeholderAmount" required />
+      <input type="text" id="txAccountOrRef" placeholder="Transaction / Reference ID (optional)" data-i18n-placeholder="placeholderDepositRef" />
+      <button type="submit" id="submitTxBtn" class="submit-btn">Deposit via <span id="selectedMethodLabel">CBE</span></button>
+    </form>
+
+    <div class="history-box">
+      <small style="color: #9fb2ba; letter-spacing: 0.05em;" data-i18n="historyLabel">RECENT TRANSACTIONS</small>
+      <div id="txHistoryList">
+        <p style="color: #888; font-size: 0.9rem;" data-i18n="noTransactions">No transactions yet.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="main.js"></script>
+  <script>
+    const translations = {
+      en: {
+        pageTitle: 'Wallet Deposit & Withdraw - Cash Crop!',
+        titleDeposit: 'Deposit',
+        titleWithdraw: 'Withdraw',
+        titleSend: 'Send Money',
+        btnBack: '← Back',
+        balanceLabel: 'WALLET BALANCE',
+        tabDeposit: 'Deposit',
+        tabWithdraw: 'Withdraw',
+        tabSend: 'Send Money',
+        methodLabel: '1. Select Bank or Mobile Money (ETB)',
+        methodCBE: 'CBE',
+        subCBE: 'CBE Transfer',
+        methodTelebirr: 'Telebirr',
+        subTelebirr: 'Mobile Money',
+        methodDashen: 'Dashen Bank',
+        subDashen: 'Bank Transfer',
+        methodAwash: 'Awash Bank',
+        subAwash: 'National Transfer',
+        placeholderRecipient: 'Recipient phone or name',
+        placeholderAmount: 'Enter amount in ETB (e.g. 1000)',
+        placeholderDepositRef: 'Transaction / Reference ID (optional)',
+        placeholderWithdrawDest: 'Destination account or phone number',
+        placeholderSendNote: 'Order / Note (optional)',
+        submitDeposit: 'Deposit via',
+        submitWithdraw: 'Withdraw via',
+        submitSend: 'Send Money to User',
+        historyLabel: 'RECENT TRANSACTIONS',
+        noTransactions: 'No transactions yet.',
+        minAmountAlert: 'Minimum {mode} amount is 10 ETB.',
+        missingDestAlert: 'Please enter your destination account or phone number.',
+        missingRecipientAlert: 'Please enter the recipient phone number or name.',
+        insufficientAlert: 'Insufficient balance. You requested {amount} ETB, but only {balance} ETB is available.',
+        withdrawSuccess: '{amount} ETB withdrawn via {method}!',
+        depositSuccess: '{amount} ETB deposited via {method}!',
+        sendSuccess: '{amount} ETB sent to {recipient}!',
+        txError: 'Could not complete transaction. Check your balance and server.',
+        sendError: 'Could not complete transfer. Check recipient and server.'
+      },
+      am: {
+        pageTitle: 'የኪስ ቦርሳ ማስገቢያ እና ማውጫ - Cash Crop!',
+        titleDeposit: 'ማስገባት',
+        titleWithdraw: 'ማውጣት',
+        titleSend: 'ገንዘብ መላክ',
+        btnBack: '← ተመለስ',
+        balanceLabel: 'የኪስ ቦርሳ ቀሪ ሂሳብ',
+        tabDeposit: 'ማስገባት',
+        tabWithdraw: 'ማውጣት',
+        tabSend: 'ገንዘብ መላክ',
+        methodLabel: '1. ባንክ ወይም የሞባይል ገንዘብ ይምረጡ (ETB)',
+        methodCBE: 'CBE',
+        subCBE: 'የCBE ዝውውር',
+        methodTelebirr: 'Telebirr',
+        subTelebirr: 'ሞባይል ገንዘብ',
+        methodDashen: 'Dashen Bank',
+        subDashen: 'የባንክ ዝውውር',
+        methodAwash: 'Awash Bank',
+        subAwash: 'ብሔራዊ ዝውውር',
+        placeholderRecipient: 'የተቀባይ ስልክ ወይም ስም',
+        placeholderAmount: 'መጠን በETB ያስገቡ (ለምሳሌ 1000)',
+        placeholderDepositRef: 'የግብይት / ማጣቀሻ መለያ (አማራጭ)',
+        placeholderWithdrawDest: 'የመድረሻ ሂሳብ ወይም ስልክ ቁጥር',
+        placeholderSendNote: 'ትዕዛዝ / ማስታወሻ (አማራጭ)',
+        submitDeposit: 'በዚህ ያስገቡ፡',
+        submitWithdraw: 'በዚህ ያውጡ፡',
+        submitSend: 'ለተጠቃሚው ገንዘብ ላክ',
+        historyLabel: 'የቅርብ ጊዜ ግብይቶች',
+        noTransactions: 'እስካሁን ምንም ግብይት የለም።',
+        minAmountAlert: 'ዝቅተኛው የ{mode} መጠን 10 ETB ነው።',
+        missingDestAlert: 'እባክዎ የመድረሻ ሂሳብ ወይም ስልክ ቁጥር ያስገቡ።',
+        missingRecipientAlert: 'እባክዎ የተቀባይ ስልክ ቁጥር ወይም ስም ያስገቡ።',
+        insufficientAlert: 'ቀሪ ሂሳብ በቂ አይደለም። የጠየቁት {amount} ETB ሲሆን ያለው {balance} ETB ብቻ ነው።',
+        withdrawSuccess: '{amount} ETB በ{method} ወጥቷል!',
+        depositSuccess: '{amount} ETB በ{method} ገብቷል!',
+        sendSuccess: '{amount} ETB ወደ {recipient} ተልኳል!',
+        txError: 'ግብይቱን ማጠናቀቅ አልተቻለም። ቀሪ ሂሳብዎን እና ሰርቨሩን ያረጋግጡ።',
+        sendError: 'ዝውውሩን ማጠናቀቅ አልተቻለም። ተቀባዩን እና ሰርቨሩን ያረጋግጡ።'
+      },
+      om: {
+        pageTitle: 'Kuusaa Maallaqaa Galchuu fi Baasuu - Cash Crop!',
+        titleDeposit: 'Galchuu',
+        titleWithdraw: 'Baasuu',
+        titleSend: 'Maallaqa Ergi',
+        btnBack: '← Duubatti',
+        balanceLabel: 'HAFTA KUUSAA MAALLAQAA',
+        tabDeposit: 'Galchuu',
+        tabWithdraw: 'Baasuu',
+        tabSend: 'Maallaqa Ergi',
+        methodLabel: '1. Baankii yookaan Mobayilii Maallaqaa Filadhaa (ETB)',
+        methodCBE: 'CBE',
+        subCBE: 'Jijjiirraa CBE',
+        methodTelebirr: 'Telebirr',
+        subTelebirr: 'Maallaqa Mobayilaa',
+        methodDashen: 'Dashen Bank',
+        subDashen: 'Jijjiirraa Baankii',
+        methodAwash: 'Awash Bank',
+        subAwash: 'Jijjiirraa Biyyoolessaa',
+        placeholderRecipient: 'Bilbila yookaan maqaa fudhattaa',
+        placeholderAmount: 'Hanga ETB galchaa (fkn. 1000)',
+        placeholderDepositRef: 'Lakkoofsa Wabii / Galmee (filannoo)',
+        placeholderWithdrawDest: 'Herrega itti ergamu yookaan lakkoofsa bilbilaa',
+        placeholderSendNote: 'Ajaja / Yaadannoo (filannoo)',
+        submitDeposit: 'Kanaan Galchi:',
+        submitWithdraw: 'Kanaan Baasi:',
+        submitSend: 'Fayyadamaaf Maallaqa Ergi',
+        historyLabel: 'DALDALTOOTA DHIHOON',
+        noTransactions: 'Ammatti daldaalli hin jiru.',
+        minAmountAlert: 'Hangi xiqqaan {mode} 10 ETB dha.',
+        missingDestAlert: 'Maaloo herrega itti ergamu yookaan lakkoofsa bilbilaa galchaa.',
+        missingRecipientAlert: 'Maaloo bilbila yookaan maqaa fudhattaa galchaa.',
+        insufficientAlert: 'Hafti gahaa miti. Kan gaafattan {amount} ETB yoo ta\'u, kan jiru {balance} ETB qofaadha.',
+        withdrawSuccess: '{amount} ETB {method} dhaan ba\'eera!',
+        depositSuccess: '{amount} ETB {method} dhaan galeera!',
+        sendSuccess: '{amount} ETB gara {recipient} ergameera!',
+        txError: 'Daldalli hin xumuramne. Hafta keessanii fi sarvarii mirkaneessaa.',
+        sendError: 'Jijjiirraa xumuruun hin danda\'amne. Fudhattaa fi sarvarii mirkaneessaa.'
+      }
+    };
+
+    const API_BASE = window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "http://localhost:3000";
+
+    const rawUser = sessionStorage.getItem("currentUser") || localStorage.getItem("currentUser");
+    if (!rawUser) {
+      window.location.href = "login.html";
+    } else if (!sessionStorage.getItem("currentUser")) {
+      sessionStorage.setItem("currentUser", rawUser);
+    }
+
+    function getCurrentUserObj() {
+      try {
+        return JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("currentUser") || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function isDealerUser() {
+      const user = getCurrentUserObj();
+      const role = String(user.role || localStorage.getItem("userRole") || "").toLowerCase().trim();
+      return (
+        role === "dealer" ||
+        role === "dalala" ||
+        role === "addis_dealer" ||
+        role === "broker"
+      );
+    }
+
+    function getUserBalanceKey() {
+      const user = getCurrentUserObj();
+      const id = String(user.phone || user.id || user.name || user.username || "default").trim().toLowerCase();
+      return `userBalance_${id}`;
+    }
+
+    function getHistoryKey() {
+      const user = getCurrentUserObj();
+      const id = String(user.phone || user.id || user.name || user.username || "default").trim().toLowerCase();
+      return `walletHistory_${id}`;
+    }
+
+    let currentMode = "deposit";
+    let chosenMethod = "CBE";
+
+    function getCurrentLang() {
+      return localStorage.getItem("cashCropLang") || "en";
+    }
+
+    function getCurrentDict() {
+      return translations[getCurrentLang()] || translations.en;
+    }
+
+    function syncModeAndSubmitLabels() {
+      const dict = getCurrentDict();
+      const isWithdraw = currentMode === "withdraw";
+      const isSend = currentMode === "send";
+
+      const titleEl = document.getElementById("pageTitle");
+      if (titleEl) {
+        titleEl.textContent = isSend ? dict.titleSend : (isWithdraw ? dict.titleWithdraw : dict.titleDeposit);
+      }
+
+      const methodsSection = document.getElementById("methodsSection");
+      if (methodsSection) {
+        methodsSection.style.display = isSend ? "none" : "block";
+      }
+
+      const recipientInput = document.getElementById("txRecipient");
+      if (recipientInput) {
+        recipientInput.style.display = isSend ? "block" : "none";
+        recipientInput.required = isSend;
+      }
+
+      const accountInput = document.getElementById("txAccountOrRef");
+      if (accountInput) {
+        if (isSend) {
+          accountInput.placeholder = dict.placeholderSendNote;
+          accountInput.required = false;
+        } else if (isWithdraw) {
+          accountInput.placeholder = dict.placeholderWithdrawDest;
+          accountInput.required = true;
+        } else {
+          accountInput.placeholder = dict.placeholderDepositRef;
+          accountInput.required = false;
+        }
+      }
+
+      const submitBtn = document.getElementById("submitTxBtn");
+      if (submitBtn) {
+        submitBtn.classList.toggle("withdraw-mode", isWithdraw);
+        submitBtn.classList.toggle("send-mode", isSend);
+        if (isSend) {
+          submitBtn.textContent = dict.submitSend;
+        } else {
+          const prefix = isWithdraw ? dict.submitWithdraw : dict.submitDeposit;
+          submitBtn.innerHTML = `${prefix} <span id="selectedMethodLabel">${chosenMethod}</span>`;
+        }
+      }
+    }
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key]) el.setAttribute("placeholder", dict[key]);
+      });
+
+      localStorage.setItem("cashCropLang", lang);
+      syncModeAndSubmitLabels();
+      renderHistory();
+    }
+
+    function setMode(mode) {
+      if (mode === "send" && !isDealerUser()) {
+        mode = "deposit";
+      }
+      currentMode = mode === "withdraw" ? "withdraw" : (mode === "send" ? "send" : "deposit");
+
+      document.getElementById("tabDeposit").classList.toggle("active", currentMode === "deposit");
+      document.getElementById("tabWithdraw").classList.toggle("active", currentMode === "withdraw");
+      document.getElementById("tabSend").classList.toggle("active", currentMode === "send");
+      syncModeAndSubmitLabels();
+    }
+
+    function selectMethod(btn, method) {
+      chosenMethod = method;
+      document.querySelectorAll(".method-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const label = document.getElementById("selectedMethodLabel");
+      if (label) label.textContent = method;
+    }
+
+    function setQuickAmount(val) {
+      const input = document.getElementById("txAmount");
+      if (input) input.value = val;
+    }
+
+    function readBalance() {
+      const user = getCurrentUserObj();
+      const userKey = getUserBalanceKey();
+      const storedUserBal = localStorage.getItem(userKey);
+      if (storedUserBal !== null) {
+        return Math.max(0, Number(storedUserBal) || 0);
+      }
+      const sharedBal = localStorage.getItem("walletBalance") ?? localStorage.getItem("userBalance");
+      if (sharedBal !== null) {
+        return Math.max(0, Number(sharedBal) || 0);
+      }
+      if (typeof user.walletBalance === "number") {
+        return Math.max(0, user.walletBalance);
+      }
+      if (typeof user.balance === "number") {
+        return Math.max(0, user.balance);
+      }
+      if (typeof getWalletBalance === "function") {
+        return Math.max(0, Number(getWalletBalance()) || 0);
+      }
+      return 0;
+    }
+
+    function writeBalance(newBalance) {
+      const safeBalance = Math.max(0, Number(newBalance) || 0);
+      const userKey = getUserBalanceKey();
+      const displayEl = document.getElementById("walletBalanceDisplay");
+      if (displayEl) {
+        displayEl.textContent = `${safeBalance.toLocaleString("en-US")} ETB`;
+      }
+
+      if (localStorage.getItem(userKey) !== String(safeBalance)) {
+        localStorage.setItem(userKey, String(safeBalance));
+        localStorage.setItem("userBalance", String(safeBalance));
+        localStorage.setItem("walletBalance", String(safeBalance));
+      }
+
+      const user = getCurrentUserObj();
+      if (user && typeof user === "object") {
+        user.balance = safeBalance;
+        user.walletBalance = safeBalance;
+        const serialized = JSON.stringify(user);
+        sessionStorage.setItem("currentUser", serialized);
+        localStorage.setItem("currentUser", serialized);
+      }
+    }
+
+    function updateBalanceDisplay() {
+      const bal = readBalance();
+      document.getElementById("walletBalanceDisplay").textContent = `${bal.toLocaleString("en-US")} ETB`;
+    }
+
+    function renderHistory() {
+      const dict = getCurrentDict();
+      const listEl = document.getElementById("txHistoryList");
+      if (!listEl) return;
+
+      let items = [];
+      try {
+        items = JSON.parse(localStorage.getItem(getHistoryKey()) || "[]");
+      } catch (_) {}
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<p style="color: #888; font-size: 0.9rem;">${dict.noTransactions}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.slice(0, 6).forEach((entry) => {
+        const isWithdraw = entry.type === "withdraw";
+        const isSend = entry.type === "send";
+        const row = document.createElement("div");
+        row.className = "history-item";
+
+        const left = document.createElement("span");
+        const actionLabel = isSend ? dict.titleSend : (isWithdraw ? dict.titleWithdraw : dict.titleDeposit);
+        const detail = isSend
+          ? `${entry.recipient || ""}${entry.ref ? ` • ${entry.ref}` : ""}`
+          : `${entry.method}${entry.ref ? ` (${entry.ref})` : ""}`;
+        left.textContent = `${actionLabel} • ${detail}${entry.time ? ` • ${entry.time}` : ""}`;
+
+        const right = document.createElement("strong");
+        right.className = isSend ? "amount-send" : (isWithdraw ? "amount-withdraw" : "amount-deposit");
+        const sign = (isWithdraw || isSend) ? "-" : "+";
+        right.textContent = `${sign}${Number(entry.amount).toLocaleString("en-US")} ETB`;
+
+        row.append(left, right);
+        listEl.appendChild(row);
+      });
+    }
+
+    async function syncServerBalance() {
+      const user = getCurrentUserObj();
+      const userId = user.id || user._id || localStorage.getItem("userId");
+      if (!userId) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(userId)}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const serverUser = data.user || data;
+        const serverBal = Number(serverUser?.walletBalance ?? serverUser?.balance);
+        if (!Number.isNaN(serverBal)) {
+          writeBalance(serverBal);
+        }
+      } catch (_) {}
+    }
+
+    const dealerMode = isDealerUser();
+    const modeSwitchEl = document.getElementById("modeSwitch");
+    const sendTabEl = document.getElementById("tabSend");
+    if (dealerMode) {
+      modeSwitchEl.classList.add("dealer-mode");
+      sendTabEl.style.display = "block";
+    }
+
+    const langSelect = document.getElementById("languageSelect");
+    const savedLang = getCurrentLang();
+    if (langSelect) {
+      langSelect.value = savedLang;
+      langSelect.addEventListener("change", (e) => applyLanguage(e.target.value));
+    }
+    applyLanguage(savedLang);
+
+    updateBalanceDisplay();
+    renderHistory();
+    syncServerBalance();
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === getUserBalanceKey()) {
+        const displayEl = document.getElementById("walletBalanceDisplay");
+        const bal = Math.max(0, Number(e.newValue) || 0);
+        if (displayEl) {
+          displayEl.textContent = `${bal.toLocaleString("en-US")} ETB`;
+        }
+      }
+      if (e.key === "cashCropLang" && e.newValue) {
+        if (langSelect) langSelect.value = e.newValue;
+        applyLanguage(e.newValue);
+      }
+    });
+
+    document.getElementById("walletForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dict = getCurrentDict();
+      const amount = Number(document.getElementById("txAmount").value);
+      const ref = document.getElementById("txAccountOrRef").value.trim();
+      const recipient = document.getElementById("txRecipient").value.trim();
+
+      if (!amount || amount < 10) {
+        const modeLabel = currentMode === "send" ? dict.titleSend : (currentMode === "withdraw" ? dict.titleWithdraw : dict.titleDeposit);
+        alert(dict.minAmountAlert.replace("{mode}", modeLabel));
+        return;
+      }
+
+      const currentBalance = readBalance();
+      if (currentMode === "withdraw") {
+        if (!ref) {
+          alert(dict.missingDestAlert);
+          return;
+        }
+        if (amount > currentBalance) {
+          alert(
+            dict.insufficientAlert
+              .replace("{amount}", amount.toLocaleString("en-US"))
+              .replace("{balance}", currentBalance.toLocaleString("en-US"))
+          );
+          return;
+        }
+      }
+
+      if (currentMode === "send") {
+        if (!dealerMode) {
+          setMode("deposit");
+          return;
+        }
+        if (!recipient) {
+          alert(dict.missingRecipientAlert);
+          return;
+        }
+        if (amount > currentBalance) {
+          alert(
+            dict.insufficientAlert
+              .replace("{amount}", amount.toLocaleString("en-US"))
+              .replace("{balance}", currentBalance.toLocaleString("en-US"))
+          );
+          return;
+        }
+      }
+
+      const user = getCurrentUserObj();
+      let nextBalance = currentMode === "deposit"
+        ? currentBalance + amount
+        : Math.max(0, currentBalance - amount);
+
+      if (currentMode === "send") {
+        try {
+          const res = await fetch(`${API_BASE}/api/send-money`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              senderId: user.id || user._id || "",
+              senderPhone: user.phone || "",
+              senderName: user.name || user.username || "",
+              senderRole: user.role || localStorage.getItem("userRole") || "",
+              recipient,
+              amount,
+              note: ref
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            alert(data.error || data.message || dict.sendError);
+            return;
+          }
+          const serverBal = Number(data?.sender?.walletBalance ?? data?.walletBalance ?? data?.balance);
+          if (!Number.isNaN(serverBal)) {
+            nextBalance = serverBal;
+          }
+        } catch (_) {
+          alert(dict.sendError);
+          return;
+        }
+      } else {
+        const endpoint = currentMode === "withdraw" ? "/api/withdraw" : "/api/deposit";
+        try {
+          const res = await fetch(`${API_BASE}${endpoint}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId: user.id || user._id || user.phone || user.name,
+              phone: user.phone || "",
+              method: chosenMethod,
+              amount,
+              account: ref,
+              reference: ref
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            alert(data.error || data.message || dict.txError);
+            return;
+          }
+          const serverBal = Number(data?.user?.walletBalance ?? data?.walletBalance ?? data?.balance);
+          if (!Number.isNaN(serverBal)) {
+            nextBalance = serverBal;
+          }
+        } catch (_) {
+          alert(dict.txError);
+          return;
+        }
+      }
+
+      writeBalance(nextBalance);
+
+      let history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(getHistoryKey()) || "[]");
+      } catch (_) {}
+      history.unshift({
+        type: currentMode,
+        method: currentMode === "send" ? "Wallet Transfer" : chosenMethod,
+        recipient: currentMode === "send" ? recipient : "",
+        amount,
+        ref,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      localStorage.setItem(getHistoryKey(), JSON.stringify(history));
+
+      renderHistory();
+      document.getElementById("walletForm").reset();
+
+      if (currentMode === "send") {
+        alert(
+          dict.sendSuccess
+            .replace("{amount}", amount.toLocaleString("en-US"))
+            .replace("{recipient}", recipient)
+        );
+      } else {
+        alert(
+          (currentMode === "withdraw" ? dict.withdrawSuccess : dict.depositSuccess)
+            .replace("{amount}", amount.toLocaleString("en-US"))
+            .replace("{method}", chosenMethod)
+        );
+      }
+    });
+
+    document.getElementById("backToDash").addEventListener("click", (e) => {
+      e.preventDefault();
+      const user = getCurrentUserObj();
+      const role = String(user.role || localStorage.getItem("userRole") || "dalala").toLowerCase().trim();
+      const area = String(user.area || localStorage.getItem("userArea") || "masala").toLowerCase().trim();
+
+      if (role === "broker") {
+        window.location.href = "broker.html";
+        return;
+      }
+
+      if (role === "addis_dealer" || area === "both" || area === "dual") {
+        window.location.href = "masala_hirna/mhd.html";
+        return;
+      }
+
+      const isHirna = area === "hirna";
+      const isFarmer = role === "farmer";
+      const folder = isHirna ? "hirna" : "masala";
+      const prefix = isHirna ? "h" : "m";
+      const suffix = isFarmer ? "f" : "d";
+      window.location.href = `${folder}/${prefix}${suffix}.html`;
+    });
+  </script>
+</body>
+</html>

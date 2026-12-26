@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="WILIYAM MMD" />
+  <title>Admin Control Center - Cash Crop!</title>
+  <link rel="stylesheet" href="main.css" />
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="admin-wrapper">
+    <header class="admin-header">
+      <div>
+        <h1>Cash Crop! Admin Control Center</h1>
+        <div class="status-note" id="adminIdentity">Admin: WILIYAM MMD • Server Sync: http://localhost:3000</div>
+      </div>
+      <div class="admin-actions">
+        <button type="button" class="btn btn-cyan" id="refreshBtn">Refresh Data</button>
+        <a href="login.html" class="btn">Home</a>
+        <a href="login.html" class="btn btn-danger" id="logoutBtn">Logout</a>
+      </div>
+    </header>
+
+    <div class="toast-banner" id="statusBanner" role="status" aria-live="polite"></div>
+
+    <section class="kpi-grid" aria-label="Platform Overview Metrics">
+      <div class="kpi-card">
+        <small>ADMIN FEE BALANCE</small>
+        <div class="kpi-value cyan" id="adminBalanceDisplay">0 ETB</div>
+      </div>
+      <div class="kpi-card">
+        <small>REGISTERED USERS</small>
+        <div class="kpi-value" id="totalUsersDisplay">0</div>
+      </div>
+      <div class="kpi-card">
+        <small>COMPLETED TRANSACTIONS</small>
+        <div class="kpi-value" id="completedTxDisplay">0</div>
+      </div>
+      <div class="kpi-card">
+        <small>FROZEN ACCOUNTS</small>
+        <div class="kpi-value alert" id="frozenAccountsDisplay">0</div>
+      </div>
+      <div class="kpi-card">
+        <small>UNPAID / DUE USERS</small>
+        <div class="kpi-value alert" id="unpaidUsersDisplay">0</div>
+      </div>
+    </section>
+
+    <section class="panel" id="daily-deal-ledger-panel">
+      <div class="panel-top">
+        <h2>Daily Deal Ledger (Hirna, Masalla &amp; Addis Users)</h2>
+        <div class="filters">
+          <input type="text" id="ledgerSearch" placeholder="Search order ID, user, counterparty..." />
+          <input type="date" id="ledgerDateFilter" />
+          <label style="font-size: 0.82rem; color: #9fb2ba; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+            <input type="checkbox" id="ledgerAllDates" />
+            All Dates
+          </label>
+        </div>
+      </div>
+
+      <div class="ledger-summary-bar">
+        <div class="ledger-stat">
+          <small>HIRNA TOTAL</small>
+          <strong class="hirna" id="statHirnaHa">0 ha</strong>
+        </div>
+        <div class="ledger-stat">
+          <small>MASALLA TOTAL</small>
+          <strong class="masala" id="statMasalaHa">0 ha</strong>
+        </div>
+        <div class="ledger-stat">
+          <small>ADDIS (BOTH) TOTAL</small>
+          <strong class="addis" id="statAddisHa">0 ha</strong>
+        </div>
+        <div class="ledger-stat">
+          <small>GRAND TOTAL (SELECTED DATE)</small>
+          <strong id="ledgerTotalHectares">0 ha</strong>
+        </div>
+      </div>
+
+      <div class="region-columns-grid">
+        <div class="region-box">
+          <h3 style="color: #38ef7d;">
+            <span>Hirna Users</span>
+            <span class="badge badge-hirna" id="hirnaDealCount">0 deals</span>
+          </h3>
+          <div id="hirnaDealsList"></div>
+        </div>
+
+        <div class="region-box">
+          <h3 style="color: #00ffff;">
+            <span>Masalla Users</span>
+            <span class="badge badge-active" id="masalaDealCount">0 deals</span>
+          </h3>
+          <div id="masalaDealsList"></div>
+        </div>
+
+        <div class="region-box">
+          <h3 style="color: #ffd54f;">
+            <span>Addis Users (Both)</span>
+            <span class="badge badge-unpaid" id="addisDealCount">0 deals</span>
+          </h3>
+          <div id="addisDealsList"></div>
+        </div>
+      </div>
+<div id="adminBroadcastBox" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
+  <select id="broadcastTarget">
+    <option value="all">Both (Farmers & Dealers)</option>
+    <option value="farmers">Farmers Only</option>
+    <option value="dealers">Dealers Only</option>
+  </select>
+  <input id="broadcastText" type="text" placeholder="Type admin announcement..." style="flex:1;min-width:220px;" />
+  <button id="sendBroadcastBtn" type="button">Send Broadcast</button>
+</div>
+      <h3 class="sub-heading">Detailed Transaction Table</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Farmer (Seller)</th>
+              <th>Dealer (Buyer)</th>
+              <th>Region</th>
+              <th>Haqaras / Qty</th>
+              <th>Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="create-broker-panel">
+      <div class="panel-top">
+        <h2>Create Broker Account (Admin Only)</h2>
+      </div>
+      <form id="createBrokerForm" class="broker-form-grid">
+        <div>
+          <label for="brokerNameInput">Full Name</label>
+          <input type="text" id="brokerNameInput" placeholder="e.g. Abebe Kebede" required />
+        </div>
+        <div>
+          <label for="brokerPhoneInput">Phone Number</label>
+          <input type="tel" id="brokerPhoneInput" placeholder="e.g. 0911223344" required />
+        </div>
+        <div>
+          <label for="brokerPasswordInput">Password</label>
+          <input type="password" id="brokerPasswordInput" placeholder="Set password" required />
+        </div>
+        <div>
+          <label for="brokerAreaInput">Area</label>
+          <select id="brokerAreaInput">
+            <option value="both">Both (Addis / All)</option>
+            <option value="masala">Masalla</option>
+            <option value="hirna">Hirna</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-cyan" id="createBrokerBtn" style="width: 100%; padding: 0.6rem;">
+            + Create Broker
+          </button>
+        </div>
+      </form>
+      <div id="brokerCreatedBox" class="created-code-box"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-top">
+        <h2>Users, Payment Status &amp; Account Controls</h2>
+        <div class="filters">
+          <input type="text" id="userSearch" placeholder="Search name, phone, area..." />
+          <select id="userStatusFilter">
+            <option value="all">All Accounts</option>
+            <option value="active">Active</option>
+            <option value="frozen">Frozen</option>
+            <option value="unpaid">Unpaid Balance</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role &amp; Area</th>
+              <th>Phone</th>
+              <th>Unpaid Due</th>
+              <th>Account Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-top">
+        <h2>Orders &amp; Deal Timer Status</h2>
+        <div class="filters">
+          <select id="orderStatusFilter">
+            <option value="all">All Orders</option>
+            <option value="completed">Completed / Ended</option>
+            <option value="pending">Active / Pending</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Party / Variety</th>
+              <th>Amount</th>
+              <th>Platform Fee</th>
+              <th>Status</th>
+              <th>Deal &amp; Timer Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="main.js"></script>
+  <script src="admin.js"> </script>
+</body>
+</html>

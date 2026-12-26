@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="WILIYAM MMD">
+  <title>Masala Dealer Dashboard - Cash Crop!</title>
+  <link rel="stylesheet" href="../main.css">
+  <link rel="stylesheet" href="md.css">
+</head>
+<body class="has-app-shell">
+  <aside class="app-sidebar" aria-label="Primary Sidebar">
+    <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">Dashboard</button>
+    <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">Partner</button>
+    <button type="button" class="nav-item" onclick="showSection('history', this); renderHistoryView();">History</button>
+    <a class="nav-item sidebar-footer" href="../account.html">Account</a>
+  </aside>
+
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">Dashboard</button>
+    <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">Partner</button>
+    <button type="button" class="nav-item" onclick="showSection('history', this); renderHistoryView();">History</button>
+    <a class="nav-item" href="../account.html">Account</a>
+  </nav>
+
+  <header>
+    <nav class="navbar">
+      <div class="logo">Cash Crop!</div>
+      <ul class="nav-links">
+        <li><a href="mhd.html" data-i18n="navHome">Home</a></li>
+        <li><a href="../contact.html" data-i18n="navContact">Contact</a></li>
+        <li><a href="../login.html" data-i18n="navLogout">Logout</a></li>
+        <li class="lang-selector">
+          <select id="languageSelect" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+            <option value="om">Afaan Oromoo</option>
+          </select>
+        </li>
+      </ul>
+      <a href="../deposit.html" id="walletBadge" class="wallet-badge" title="Click to Deposit ETB">0 ETB</a>
+    </nav>
+
+    <!-- ADMIN BROADCAST BANNER -->
+    <div id="adminAnnouncementBanner" style="display: none; max-width: 960px; margin: 12px auto; padding: 12px 16px; border-radius: 10px; background: #1a2a2a; border: 1px solid aqua; color: #fff; align-items: center; justify-content: space-between; gap: 12px;">
+      <div>
+        <strong style="color: aqua;" data-i18n="announcementLabel">Admin Announcement:</strong>
+        <span id="announcementText"></span>
+      </div>
+      <button type="button" id="dismissAnnouncementBtn" onclick="dismissAdminAnnouncement()" style="background: transparent; border: 1px solid #888; color: #ccc; border-radius: 6px; padding: 2px 8px; cursor: pointer;">✕</button>
+    </div>
+
+    <nav class="sub-navbar" aria-label="Dealer Sections">
+      <button type="button" class="tab-btn active" onclick="if (typeof showSection === 'function') showSection('dashboard', this); openDefaultDashboardView();" data-i18n="tabDashboard">Dashboard</button>
+      <button type="button" class="tab-btn" onclick="if (typeof showSection === 'function') showSection('partners', this); loadPartnersList();" data-i18n="tabPartners">Partners</button>
+      <button type="button" class="tab-btn" onclick="if (typeof showSection === 'function') showSection('history', this); renderHistoryView();" data-i18n="tabHistory">History</button>
+      <a href="../profile.html" title="My Profile"><div id="userAvatar" class="user-avatar" role="img" aria-label="User Profile"></div></a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SECTION 1: DASHBOARD (Pending Payouts, Farmer Listings & Orders) -->
+    <section id="dashboard-section" class="tab-section">
+      <div class="pending-money-card" id="pending-money-card">
+        <div class="pending-money-top">
+          <h3 class="pending-money-title" data-i18n="pendingPayoutsLabel">Pending Payouts</h3>
+          <div class="pending-money-actions">
+            <div id="pending-money-total" class="pending-money-total">0 ETB</div>
+            <button type="button" id="togglePendingPayoutsBtn" class="pending-minimize-btn" aria-expanded="true" aria-controls="pending-payouts-list" onclick="togglePendingPayoutsCard()">−</button>
+          </div>
+        </div>
+        <div id="pending-payouts-list" class="pending-payout-list"></div>
+      </div>
+
+      <div class="sub-nav">
+        <button type="button" class="sub-tab active" onclick="switchDashTab('farmers-view', this)" data-i18n="subTabFarmers">
+          Available Masala Farmers
+        </button>
+        <button type="button" class="sub-tab" onclick="switchDashTab('orders-view', this); loadMasalaOrders();" data-i18n="subTabOrders">
+          Available Orders
+        </button>
+      </div>
+
+      <!-- Tab 1: Available Masala Farmers -->
+      <div id="farmers-view" class="dash-sub-view">
+        <h2 data-i18n="headingFarmers">Available Masala Farmers</h2>
+        <div class="dealers-grid" id="farmers-container"></div>
+      </div>
+
+      <!-- Tab 2: Available Orders -->
+      <div id="orders-view" class="dash-sub-view" style="display: none;">
+        <h2 data-i18n="headingOrders">Available Orders</h2>
+        <div class="dealers-grid" id="orders-container"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HISTORY -->
+    <section id="history-section" class="tab-section" style="display: none;">
+      <h2 data-i18n="headingHistory">Trade History</h2>
+      <div class="history-filters">
+        <label for="history-date-filter" data-i18n="filterDateLabel">Date:</label>
+        <input type="date" id="history-date-filter" onchange="renderHistoryView()">
+        <button type="button" onclick="clearHistoryDateFilter()" data-i18n="btnClearDate">All Dates</button>
+      </div>
+      <div id="history-container" class="history-list"></div>
+    </section>
+
+    <!-- SECTION 3: PARTNERS (Chat List + Full Chat View) -->
+    <section id="partners-section" class="tab-section" style="display: none;">
+      <div class="partners-shell-card">
+        <div style="background: #181818; padding: 14px 18px; border-bottom: 1px solid #00ffff33; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" id="back-to-partners-btn" onclick="closePartnerChat()" style="display: none; background: transparent; border: 1px solid aqua; color: aqua; border-radius: 6px; padding: 4px 10px; cursor: pointer;" data-i18n="btnBack">← Back</button>
+            <h3 id="partners-header-title" style="margin: 0; color: aqua; font-size: 1.1rem;" data-i18n="tabPartners">Partners</h3>
+          </div>
+          <span id="partners-count-badge" style="color: #888; font-size: 0.85rem;">0 active</span>
+        </div>
+
+        <div id="partners-list-view" style="display: flex; flex-direction: column;">
+          <p id="no-partners-msg" style="padding: 24px; text-align: center; color: #888; margin: 0;" data-i18n="noPartnersInitial">
+            No partners yet. Click Contact Farmer on a farmer card to start chatting.
+          </p>
+        </div>
+
+        <div id="partner-chat-view" style="display: none; flex-direction: column; height: 420px;">
+          <div id="partner-messages" style="flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;"></div>
+
+          <form id="partner-chat-form" style="display: flex; gap: 8px; padding: 12px; background: #181818; border-top: 1px solid #00ffff33;">
+            <input type="text" id="partner-msg-input" placeholder="Message..." data-i18n-placeholder="placeholderMsg" style="flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid #00ffff55; background: #222; color: #fff; outline: none;">
+            <button type="submit" style="padding: 10px 18px; border-radius: 20px; border: none; background: aqua; color: #000; font-weight: bold; cursor: pointer;" data-i18n="btnSend">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../main.js"></script>
+  <script src="md.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="WILIYAM MMD">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Cash Crop!</title>
+  <link rel="icon" href="html5.png" type="image/png">
+  <link rel="stylesheet" href="main.css">
+  <style>
+    .lang-selector {
+      display: flex;
+      align-items: center;
+      margin-left: 12px;
+    }
+    .lang-selector select {
+      background: #1a1a1a;
+      color: aqua;
+      border: 1px solid aqua;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-selector select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="login-page">
+  <header>
+    <nav class="navbar">
+      <div class="logo">Cash Crop!</div>
+      <ul class="nav-links">
+        <li><a href="login.html" data-i18n="navHome">Home</a></li>
+        <li><a href="about.html" data-i18n="navContact">Contact</a></li>
+        <li><a href="aboutus.html" data-i18n="navAbout">About Us</a></li>
+        <li class="lang-selector">
+          <select id="languageSelect" aria-label="Select Language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+            <option value="om">Afaan Oromoo</option>
+          </select>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <fieldset>
+      <legend><h1>Cash Crop!</h1></legend>
+      <form id="loginForm">
+        <p>
+          <label for="phone" data-i18n="labelPhone">Phone Number or Username:</label><br>
+          <input type="text" id="phone" name="phone" placeholder="e.g. 0912345678" data-i18n-placeholder="placeholderPhone" required>
+        </p>
+        <p>
+          <label for="password" data-i18n="labelPassword">Password:</label><br>
+          <input type="password" id="password" name="password" placeholder="Enter your password" data-i18n-placeholder="placeholderPassword" required>
+        </p>
+        <p>
+          <button type="submit" data-i18n="btnLogin">Log in</button>
+        </p>
+        <p class="signup-link">
+          <span data-i18n="noAccount">Don't have an account?</span>
+          <a href="signup.html" data-i18n="linkSignup">Sign up</a>
+        </p>
+      </form>
+    </fieldset>
+  </main>
+
+  <script>
+    const API_BASE =
+      window.location.port === '3000'
+        ? window.location.origin
+        : 'http://localhost:3000';
+
+    const translations = {
+      en: {
+        pageTitle: 'Login - Cash Crop!',
+        navHome: 'Home',
+        navContact: 'Contact',
+        navAbout: 'About Us',
+        labelPhone: 'Phone Number or Username:',
+        placeholderPhone: 'e.g. 0912345678',
+        labelPassword: 'Password:',
+        placeholderPassword: 'Enter your password',
+        btnLogin: 'Log in',
+        noAccount: "Don't have an account?",
+        linkSignup: 'Sign up',
+        loginFailed: 'Login failed',
+        serverError: 'Could not reach server'
+      },
+      am: {
+        pageTitle: 'ግባ - Cash Crop!',
+        navHome: 'መነሻ',
+        navContact: 'አግኙን',
+        navAbout: 'ስለ እኛ',
+        labelPhone: 'ስልክ ቁጥር ወይም የተጠቃሚ ስም:',
+        placeholderPhone: 'ለምሳሌ 0912345678',
+        labelPassword: 'የይለፍ ቃል:',
+        placeholderPassword: 'የይለፍ ቃልዎን ያስገቡ',
+        btnLogin: 'ግባ',
+        noAccount: 'መለያ የለዎትም?',
+        linkSignup: 'ይመዝገቡ',
+        loginFailed: 'መግባት አልተሳካም',
+        serverError: 'ከሰርቨር ጋር መገናኘት አልተቻለም'
+      },
+      om: {
+        pageTitle: 'Seeni - Cash Crop!',
+        navHome: 'Mana',
+        navContact: 'Nu Quunnamaa',
+        navAbout: 'Waa\'ee Keenya',
+        labelPhone: 'Lakkoofsa Bilbilaa ykn Maqaa Fayyadamaa:',
+        placeholderPhone: 'fkn. 0912345678',
+        labelPassword: 'Jecha Icciitii:',
+        placeholderPassword: 'Jecha icciitii keessan galchaa',
+        btnLogin: 'Seeni',
+        noAccount: 'Herrega hin qabduu?',
+        linkSignup: 'Galmaa\'i',
+        loginFailed: 'Seenuun hin milkoofne',
+        serverError: 'Sarvarii waliin walqunnamuun hin danda\'amne'
+      }
+    };
+
+    const langSelect = document.getElementById('languageSelect');
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      localStorage.setItem('cashCropLang', lang);
+    }
+
+    const savedLang = localStorage.getItem('cashCropLang') || 'en';
+    if (langSelect) {
+      langSelect.value = savedLang;
+      applyLanguage(savedLang);
+      langSelect.addEventListener('change', (e) => {
+        applyLanguage(e.target.value);
+      });
+    }
+
+    const loginForm = document.getElementById('loginForm') || document.querySelector('form');
+    const identifierInput = document.getElementById('phone') || document.querySelector('input[type="text"], input[name="identifier"], #identifier');
+    const passwordInput = document.getElementById('password') || document.querySelector('input[type="password"], input[name="password"], #password');
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const currentLang = localStorage.getItem('cashCropLang') || 'en';
+        const dict = translations[currentLang] || translations.en;
+        const identifier = identifierInput ? identifierInput.value.trim() : '';
+        const password = passwordInput ? passwordInput.value : '';
+
+        try {
+          const res = await fetch(`${API_BASE}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password })
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            alert(data.error || dict.loginFailed);
+            return;
+          }
+
+          const user = data.user || {};
+          const serializedUser = JSON.stringify(user);
+          sessionStorage.setItem('currentUser', serializedUser);
+          localStorage.setItem('currentUser', serializedUser);
+
+          if (user.name) {
+            localStorage.setItem('username', user.name);
+            localStorage.setItem('userName', user.name);
+          }
+          if (user.role) {
+            localStorage.setItem('userRole', String(user.role).toLowerCase().trim());
+          }
+          if (user.area) {
+            localStorage.setItem('userArea', String(user.area).toLowerCase().trim());
+          }
+          if (user.referralCode) {
+            localStorage.setItem('referralCode', String(user.referralCode).trim());
+          }
+          if (user.id || user._id) {
+            localStorage.setItem('userId', String(user.id || user._id));
+          }
+
+          const role = String(user.role || '').toLowerCase().trim();
+          const area = String(user.area || '').toLowerCase().trim();
+          const isAdmin = role === 'admin';
+          const isBroker = role === 'broker';
+          const isDualDealer = role === 'addis_dealer' || area === 'both' || area === 'dual';
+          const isFarmer = role === 'farmer';
+          const isDealer = role === 'dalala' || role === 'dealer';
+          const isHirna = area === 'hirna';
+          const isMasala = area === 'masala' || area === 'mesala' || area === 'maslala';
+
+          if (isAdmin) {
+            sessionStorage.setItem('cashcrop_admin_authed', 'true');
+            window.location.href = '/admin.html';
+          } else if (isBroker) {
+            window.location.href = '/broker.html';
+          } else if (isDualDealer) {
+            window.location.href = '/masala_hirna/mhd.html';
+          } else if (isFarmer && isHirna) {
+            window.location.href = '/hirna/hf.html';
+          } else if (isFarmer && isMasala) {
+            window.location.href = '/masala/mf.html';
+          } else if (isDealer && isHirna) {
+            window.location.href = '/hirna/hd.html';
+          } else if (isDealer && isMasala) {
+            window.location.href = '/masala/md.html';
+          } else if (isFarmer) {
+            window.location.href = '/farmer.html';
+          } else {
+            window.location.href = '/dalala.html';
+          }
+        } catch (err) {
+          console.error('Login error:', err);
+          alert(dict.serverError);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

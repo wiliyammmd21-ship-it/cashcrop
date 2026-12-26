@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="WILIYAM MMD">
+  <title>Fayda ID Verification - Cash Crop!</title>
+  <link rel="stylesheet" href="main.css" />
+  <style>
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lang-selector {
+      display: flex;
+      align-items: center;
+    }
+    .lang-selector select {
+      background: #1a1a1a;
+      color: aqua;
+      border: 1px solid aqua;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .lang-selector select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <a href="home.html">Cash Crop!</a>
+      </div>
+      <div class="lang-selector">
+        <select id="languageSelect" aria-label="Select Language">
+          <option value="en">English</option>
+          <option value="am">አማርኛ</option>
+          <option value="om">Afaan Oromoo</option>
+        </select>
+      </div>
+    </nav>
+  </header>
+
+  <main class="auth-container">
+    <fieldset class="auth-box">
+      <legend data-i18n="legendNid">National ID Verification</legend>
+
+      <form id="nid-form" class="auth-form">
+        <div class="form-group">
+          <label for="national-id" data-i18n="labelNid">National ID (Fayda) Number:</label>
+          <input
+            type="text"
+            id="national-id"
+            name="nationalId"
+            placeholder="Digits only"
+            data-i18n-placeholder="placeholderNid"
+            required
+            oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="nid-phone" data-i18n="labelPhone">Phone Number:</label>
+          <input
+            type="tel"
+            id="nid-phone"
+            name="phone"
+            placeholder="e.g., 09..."
+            data-i18n-placeholder="placeholderPhone"
+            required
+            oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+          />
+          <button type="button" id="send-otp-btn" class="submit-btn" data-i18n="btnSendOtp">Send OTP</button>
+        </div>
+
+        <div class="form-group">
+          <label for="otp-code" data-i18n="labelOtp">6-Digit OTP:</label>
+          <input
+            type="text"
+            id="otp-code"
+            name="otp"
+            maxlength="6"
+            placeholder="Enter 6-digit code"
+            data-i18n-placeholder="placeholderOtp"
+            required
+            oninput="this.value = this.value.replace(/[^0-9]/g, '');"
+          />
+        </div>
+
+        <button type="submit" class="submit-btn" data-i18n="btnVerify">Verify &amp; Continue</button>
+        <div id="nid-status" style="margin-top: 8px;"></div>
+      </form>
+    </fieldset>
+  </main>
+
+  <script>
+    const translations = {
+      en: {
+        pageTitle: 'Fayda ID Verification - Cash Crop!',
+        legendNid: 'National ID Verification',
+        labelNid: 'National ID (Fayda) Number:',
+        placeholderNid: 'Digits only',
+        labelPhone: 'Phone Number:',
+        placeholderPhone: 'e.g., 09...',
+        btnSendOtp: 'Send OTP',
+        labelOtp: '6-Digit OTP:',
+        placeholderOtp: 'Enter 6-digit code',
+        btnVerify: 'Verify & Continue',
+        enterBothFirst: 'Enter both National ID and phone number first.',
+        otpSent: 'OTP sent.',
+        otpSendFailed: 'Could not send OTP.',
+        otpReachError: 'Could not reach server to send OTP.',
+        otpVerifyFailed: 'OTP verification failed.',
+        verifyReachError: 'Could not reach server to verify OTP.'
+      },
+      am: {
+        pageTitle: 'የፋይዳ መታወቂያ ማረጋገጫ - Cash Crop!',
+        legendNid: 'ብሔራዊ መታወቂያ ማረጋገጫ',
+        labelNid: 'ብሔራዊ መታወቂያ (ፋይዳ) ቁጥር:',
+        placeholderNid: 'ቁጥር ብቻ',
+        labelPhone: 'ስልክ ቁጥር:',
+        placeholderPhone: 'ለምሳሌ 09...',
+        btnSendOtp: 'OTP ላክ',
+        labelOtp: 'ባለ 6 አሃዝ OTP:',
+        placeholderOtp: 'ባለ 6 አሃዝ ኮድ ያስገቡ',
+        btnVerify: 'ያረጋግጡ እና ይቀጥሉ',
+        enterBothFirst: 'መጀመሪያ ብሔራዊ መታወቂያውን እና ስልክ ቁጥሩን ያስገቡ።',
+        otpSent: 'OTP ተልኳል።',
+        otpSendFailed: 'OTP መላክ አልተቻለም።',
+        otpReachError: 'OTP ለመላክ ከሰርቨር ጋር መገናኘት አልተቻለም።',
+        otpVerifyFailed: 'የOTP ማረጋገጫ አልተሳካም።',
+        verifyReachError: 'OTP ለማረጋገጥ ከሰርቨር ጋር መገናኘት አልተቻለም።'
+      },
+      om: {
+        pageTitle: 'Mirkaneessa Eenyummaa Faydaa - Cash Crop!',
+        legendNid: 'Mirkaneessa Eenyummaa Biyyaalessaa',
+        labelNid: 'Lakkoofsa Eenyummaa Biyyaalessaa (Faydaa):',
+        placeholderNid: 'Lakkoofsa qofa',
+        labelPhone: 'Lakkoofsa Bilbilaa:',
+        placeholderPhone: 'fkn. 09...',
+        btnSendOtp: 'OTP Ergi',
+        labelOtp: 'OTP Diijitii 6:',
+        placeholderOtp: 'Koodii diijitii 6 galchaa',
+        btnVerify: 'Mirkaneessi & Itti Fufi',
+        enterBothFirst: 'Dursee Eenyummaa Faydaa fi lakkoofsa bilbilaa galchaa.',
+        otpSent: 'OTP ergameera.',
+        otpSendFailed: 'OTP erguun hin danda\'amne.',
+        otpReachError: 'OTP erguuf sarvarii waliin walqunnamuun hin danda\'amne.',
+        otpVerifyFailed: 'Mirkaneessi OTP hin milkoofne.',
+        verifyReachError: 'OTP mirkaneessuuf sarvarii waliin walqunnamuun hin danda\'amne.'
+      }
+    };
+
+    const langSelect = document.getElementById('languageSelect');
+
+    function getCurrentDict() {
+      const lang = localStorage.getItem('cashCropLang') || 'en';
+      return translations[lang] || translations.en;
+    }
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+
+      localStorage.setItem('cashCropLang', lang);
+    }
+
+    const savedLang = localStorage.getItem('cashCropLang') || 'en';
+    if (langSelect) {
+      langSelect.value = savedLang;
+      applyLanguage(savedLang);
+      langSelect.addEventListener('change', (e) => {
+        applyLanguage(e.target.value);
+      });
+    }
+
+    const nidForm = document.getElementById('nid-form');
+    const sendOtpBtn = document.getElementById('send-otp-btn');
+    const phoneInput = document.getElementById('nid-phone');
+    const nationalIdInput = document.getElementById('national-id');
+    const otpInput = document.getElementById('otp-code');
+    const statusBox = document.getElementById('nid-status');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (phoneInput && !phoneInput.value) {
+        let savedPhone = localStorage.getItem('userPhone') || '';
+        if (!savedPhone) {
+          try {
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser') || '{}');
+            savedPhone = currentUser.phone || '';
+          } catch (_) {}
+        }
+        if (savedPhone) {
+          phoneInput.value = String(savedPhone).replace(/[^0-9]/g, '');
+        }
+      }
+    });
+
+    if (sendOtpBtn) {
+      sendOtpBtn.addEventListener('click', async () => {
+        const dict = getCurrentDict();
+        const nationalId = nationalIdInput ? nationalIdInput.value.trim() : '';
+        const phone = phoneInput ? phoneInput.value.trim() : '';
+
+        if (!nationalId || !phone) {
+          statusBox.textContent = dict.enterBothFirst;
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/otp/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nationalId, phone })
+          });
+          const data = await res.json();
+          statusBox.textContent = res.ok
+            ? (data.message || dict.otpSent)
+            : (data.error || dict.otpSendFailed);
+        } catch (err) {
+          console.error('Send OTP error:', err);
+          statusBox.textContent = dict.otpReachError;
+        }
+      });
+    }
+
+    if (nidForm) {
+      nidForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dict = getCurrentDict();
+        const nationalId = nationalIdInput ? nationalIdInput.value.trim() : '';
+        const phone = phoneInput ? phoneInput.value.trim() : '';
+        const otp = otpInput ? otpInput.value.trim() : '';
+
+        try {
+          const res = await fetch('/api/auth/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nationalId, phone, otp })
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            statusBox.textContent = data.error || dict.otpVerifyFailed;
+            return;
+          }
+
+          window.location.href = 'profile.html';
+        } catch (err) {
+          console.error('Verify OTP error:', err);
+          statusBox.textContent = dict.verifyReachError;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

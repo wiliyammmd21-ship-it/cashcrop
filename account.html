@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account - Cash Crop!</title>
+  <link rel="stylesheet" href="main.css">
+  <style>
+    :root {
+      --bg: #090d11;
+      --bg-grad: radial-gradient(circle at 50% -10%, rgba(0, 255, 255, 0.14), transparent 52%),
+                 radial-gradient(circle at 90% 18%, rgba(245, 197, 66, 0.08), transparent 40%),
+                 #090d11;
+      --surface: rgba(20, 26, 33, 0.9);
+      --surface-2: rgba(31, 40, 51, 0.88);
+      --line: rgba(255, 255, 255, 0.08);
+      --aqua: #00f5f5;
+      --aqua-soft: rgba(0, 245, 245, 0.14);
+      --aqua-line: rgba(0, 245, 245, 0.34);
+      --text: #f3f6fa;
+      --muted: #93a1b2;
+      --gold: #f5c542;
+      --red: #ff6b6b;
+      --green: #38ef7d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px 15px 96px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 490px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Profile Hero */
+    .profile-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(28, 37, 47, 0.96) 0%, rgba(16, 21, 27, 0.98) 100%);
+      border: 1px solid var(--aqua-line);
+      border-radius: 22px;
+      padding: 28px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--aqua), var(--gold), transparent);
+    }
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(0, 245, 245, 0.25), rgba(0, 140, 160, 0.14));
+      border: 2px solid var(--aqua);
+      color: var(--aqua);
+      font-size: 1.65rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(0, 245, 245, 0.22);
+    }
+
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .user-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .user-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(9, 13, 17, 0.72);
+      border: 1px solid var(--line);
+      color: var(--aqua);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 18px;
+    }
+
+    .role-chip {
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+    }
+
+    .balance-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .balance-box {
+      background: rgba(11, 15, 20, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 14px;
+      text-align: left;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .balance-box:hover {
+      border-color: rgba(0, 245, 245, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .balance-box .label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .frozen-tag {
+      font-size: 0.62rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 107, 107, 0.16);
+      color: var(--red);
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      display: none;
+    }
+
+    .balance-box.frozen .frozen-tag { display: inline-block; }
+    .balance-box.frozen { border-color: rgba(255, 107, 107, 0.55); }
+
+    .balance-box .value {
+      margin-top: 6px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--aqua);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-box.locked .value { color: var(--gold); }
+    .balance-box.frozen .value { color: var(--red); }
+
+    /* Sections */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    .section-title .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--aqua);
+      box-shadow: 0 0 8px var(--aqua);
+    }
+
+    .menu-group {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .menu-row {
+      width: 100%;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      color: var(--text);
+      text-decoration: none;
+      text-align: left;
+      font-size: 0.96rem;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.16s ease, padding-left 0.16s ease;
+    }
+
+    .menu-row:last-child { border-bottom: none; }
+    .menu-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+      padding-left: 19px;
+    }
+    .menu-row:active { background: rgba(0, 245, 245, 0.07); }
+
+    .menu-left { display: flex; align-items: center; gap: 13px; }
+
+    .menu-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--aqua-soft);
+      border: 1px solid var(--aqua-line);
+      color: var(--aqua);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .menu-icon.gold {
+      background: rgba(245, 197, 66, 0.14);
+      border-color: rgba(245, 197, 66, 0.36);
+      color: var(--gold);
+    }
+
+    .menu-icon.red {
+      background: rgba(255, 107, 107, 0.14);
+      border-color: rgba(255, 107, 107, 0.36);
+      color: var(--red);
+    }
+
+    .menu-label { font-size: 0.96rem; font-weight: 500; }
+
+    .menu-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .badge-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 245, 245, 0.09);
+      border: 1px solid rgba(0, 245, 245, 0.25);
+      color: var(--aqua);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .logout-row .menu-label { color: var(--red); font-weight: 600; }
+
+    .footer-brand {
+      text-align: center;
+      color: var(--aqua);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding-top: 8px;
+      opacity: 0.72;
+    }
+
+    /* Role-aware Bottom Nav */
+    .bottom-nav.role-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      display: grid;
+      grid-template-columns: repeat(var(--nav-cols, 4), 1fr);
+      background: rgba(11, 15, 20, 0.96);
+      border-top: 1px solid var(--aqua-line);
+      backdrop-filter: blur(12px);
+      padding: 6px 8px;
+    }
+    .bottom-nav.role-nav .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .bottom-nav.role-nav .nav-item.active {
+      color: var(--aqua);
+      background: var(--aqua-soft);
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 10, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1b232d 0%, #12171e 100%);
+      border: 1px solid var(--aqua-line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-top h3 { color: var(--aqua); font-size: 1.08rem; font-weight: 700; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .close-btn:hover { color: var(--text); border-color: var(--aqua-line); }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(9, 13, 17, 0.85);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .field textarea { min-height: 90px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--aqua);
+      box-shadow: 0 0 0 3px rgba(0, 245, 245, 0.12);
+    }
+
+    .avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-preview {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1.5px solid var(--aqua-line);
+      background: var(--aqua-soft);
+      color: var(--aqua);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .btn {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--aqua), #5efcfc);
+      color: #061014;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 245, 245, 0.22);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+    .msg { margin-top: 11px; font-size: 0.84rem; min-height: 18px; }
+    .msg.err { color: var(--red); }
+    .msg.ok { color: var(--green); }
+    .msg.info { color: var(--aqua); }
+
+    .tx-list { display: flex; flex-direction: column; gap: 9px; }
+    .tx-item {
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: rgba(9, 13, 17, 0.75);
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.87rem;
+    }
+    .tx-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .tx-amt.in { color: var(--green); font-weight: 700; }
+    .tx-amt.out { color: var(--gold); font-weight: 700; }
+  </style>
+</head>
+<body class="has-app-shell">
+  <aside class="app-sidebar" aria-label="Primary Sidebar">
+    <a class="nav-item" id="sidebarDashboard" href="/masala_hirna/mhd.html" data-i18n="navDashboard">Dashboard</a>
+    <a class="nav-item" id="sidebarPartner" href="/masala_hirna/mhd.html#partners" data-i18n="navPartner">Partner</a>
+    <a class="nav-item" id="sidebarStock" href="/masala/mf.html#stock" style="display:none;" data-i18n="navStock">Stock</a>
+    <a class="nav-item" id="sidebarHistory" href="/masala_hirna/mhd.html#history" data-i18n="navHistory">History</a>
+    <a class="nav-item active sidebar-footer" href="account.html" data-i18n="navAccount">Account</a>
+  </aside>
+
+  <nav class="bottom-nav role-nav" id="roleBottomNav" aria-label="Mobile Navigation"></nav>
+
+  <header>
+    <nav class="navbar">
+      <div class="logo">Cash Crop!</div>
+      <a href="deposit.html" id="walletBadge" class="wallet-badge" title="Click to Deposit ETB">0 ETB</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Profile & Phone Identity -->
+    <section class="profile-card">
+      <div id="avatar" class="avatar">WM</div>
+      <h1 id="userName" class="user-name">Wiliyam Mmd</h1>
+      <div class="user-phone">
+        <span id="phoneDisplay">+251 912 345 678</span>
+        <span id="roleChip" class="role-chip">• Dealer</span>
+      </div>
+      <div class="balance-split">
+        <div class="balance-box">
+          <div class="label"><span data-i18n="availableLabel">Available</span></div>
+          <div id="availableBal" class="value">0 ETB</div>
+        </div>
+        <div id="lockedBox" class="balance-box locked">
+          <div class="label">
+            <span data-i18n="lockedLabel">Locked</span>
+            <span id="frozenTag" class="frozen-tag" data-i18n="frozenTag">FROZEN</span>
+          </div>
+          <div id="lockedBal" class="value">0 ETB</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personalize -->
+    <section>
+      <div class="section-title"><span class="dot"></span><span data-i18n="secPersonalize">Personalize</span></div>
+      <div class="menu-group">
+        <button type="button" class="menu-row" onclick="openDetailsModal()">
+          <span class="menu-left">
+            <span class="menu-icon">👤</span>
+            <span class="menu-label" data-i18n="menuDetails">Personal Details</span>
+          </span>
+          <span class="menu-right">›</span>
+        </button>
+        <button type="button" class="menu-row" onclick="cycleLanguage()">
+          <span class="menu-left">
+            <span class="menu-icon">🌐</span>
+            <span class="menu-label" data-i18n="menuLanguage">Language</span>
+          </span>
+          <span class="menu-right">
+            <span id="langBadge" class="badge-pill">English</span>
+            <span>›</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Account -->
+    <section>
+      <div class="section-title"><span class="dot"></span><span data-i18n="secAccount">Account</span></div>
+      <div class="menu-group">
+        <button type="button" class="menu-row" onclick="openSecurityPlaceholder()">
+          <span class="menu-left">
+            <span class="menu-icon">🛡</span>
+            <span class="menu-label" data-i18n="menuSecurity">Security &amp; devices</span>
+          </span>
+          <span class="menu-right">›</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Wallet -->
+    <section>
+      <div class="section-title"><span class="dot"></span><span data-i18n="secWallet">Wallet</span></div>
+      <div class="menu-group">
+        <button type="button" class="menu-row" onclick="openTransactionsModal()">
+          <span class="menu-left">
+            <span class="menu-icon">⇄</span>
+            <span class="menu-label" data-i18n="menuTransactions">Transactions</span>
+          </span>
+          <span class="menu-right">›</span>
+        </button>
+        <button type="button" class="menu-row" onclick="openChapaModal('deposit')">
+          <span class="menu-left">
+            <span class="menu-icon">↓</span>
+            <span class="menu-label" data-i18n="menuDeposit">Deposit</span>
+          </span>
+          <span class="menu-right">›</span>
+        </button>
+        <button type="button" class="menu-row" onclick="openChapaModal('withdraw')">
+          <span class="menu-left">
+            <span class="menu-icon gold">↑</span>
+            <span class="menu-label" data-i18n="menuWithdraw">Withdraw</span>
+          </span>
+          <span class="menu-right">›</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Need Help -->
+    <section>
+      <div class="section-title"><span class="dot"></span><span data-i18n="secHelp">Need Help?</span></div>
+      <div class="menu-group">
+        <a href="contact.html" class="menu-row">
+          <span class="menu-left">
+            <span class="menu-icon">🎧</span>
+            <span class="menu-label" data-i18n="menuContact">Contact Us</span>
+          </span>
+          <span class="menu-right">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section>
+      <div class="section-title"><span class="dot"></span><span data-i18n="secAbout">About</span></div>
+      <div class="menu-group">
+        <div class="menu-row">
+          <span class="menu-left">
+            <span class="menu-icon gold">i</span>
+            <span class="menu-label" data-i18n="menuVersion">App Version</span>
+          </span>
+          <span class="menu-right">
+            <span class="badge-pill">v2.0.0</span>
+          </span>
+        </div>
+        <button type="button" class="menu-row logout-row" onclick="logoutUser()">
+          <span class="menu-left">
+            <span class="menu-icon red">⇥</span>
+            <span class="menu-label" data-i18n="menuLogout">Logout</span>
+          </span>
+          <span class="menu-right">›</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="footer-brand">Cash Crop!</div>
+  </main>
+
+  <!-- Personal Details Modal -->
+  <div id="detailsModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 data-i18n="modalDetailsTitle">Personal Details</h3>
+        <button type="button" class="close-btn" onclick="closeModal('detailsModal')">✕</button>
+      </div>
+      <form id="detailsForm">
+        <div class="field">
+          <label for="avatarInput" data-i18n="labelAvatar">Profile Picture</label>
+          <div class="avatar-picker">
+            <div id="avatarPreview" class="avatar-preview">WM</div>
+            <input type="file" id="avatarInput" accept="image/*">
+          </div>
+        </div>
+        <div class="field">
+          <label for="yearsExp" data-i18n="labelYears">Years in Trade / Farming</label>
+          <input type="number" id="yearsExp" min="0" max="80" placeholder="e.g. 5">
+        </div>
+        <div class="field">
+          <label for="publicBio" data-i18n="labelBio">About You (shown on dealer/farmer profile)</label>
+          <textarea id="publicBio" placeholder="Tell dealers or farmers about your experience, location, and quality..."></textarea>
+        </div>
+        <button type="submit" class="btn" data-i18n="btnSaveDetails">Save Details</button>
+        <div id="detailsMsg" class="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Transactions Modal -->
+  <div id="txModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 data-i18n="modalTxTitle">Money Transactions</h3>
+        <button type="button" class="close-btn" onclick="closeModal('txModal')">✕</button>
+      </div>
+      <div id="txList" class="tx-list"></div>
+    </div>
+  </div>
+
+  <!-- Chapa Deposit / Withdraw Modal -->
+  <div id="chapaModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="chapaTitle">Chapa Deposit</h3>
+        <button type="button" class="close-btn" onclick="closeModal('chapaModal')">✕</button>
+      </div>
+      <form id="chapaForm">
+        <div class="field">
+          <label for="chapaPhone" data-i18n="labelPhone">Phone Number</label>
+          <input type="tel" id="chapaPhone" readonly>
+        </div>
+        <div class="field">
+          <label for="chapaAmount" data-i18n="labelAmount">Amount (ETB)</label>
+          <input type="number" id="chapaAmount" min="10" step="1" required>
+        </div>
+        <div class="field" id="bankField" style="display:none;">
+          <label for="chapaBank" data-i18n="labelBank">Bank / Wallet</label>
+          <select id="chapaBank">
+            <option value="CBE">CBE</option>
+            <option value="COOP">COOP</option>
+            <option value="TELEBIRR">Telebirr</option>
+            <option value="AWASH">Awash</option>
+            <option value="DASHEN">Dashen</option>
+            <option value="ABYSSINIA">Abyssinia</option>
+          </select>
+        </div>
+        <div class="field" id="accountField" style="display:none;">
+          <label for="chapaAccount" data-i18n="labelAccount">Account Number</label>
+          <input type="text" id="chapaAccount" placeholder="Destination account">
+        </div>
+        <button type="submit" id="chapaSubmit" class="btn">Continue with Chapa</button>
+        <div id="chapaMsg" class="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin.startsWith('http')
+      ? window.location.origin
+      : 'http://localhost:3000';
+
+    const TRANSLATIONS = {
+      en: {
+        pageTitle: 'Account - Cash Crop!',
+        navDashboard: 'Dashboard', navPartner: 'Partner', navStock: 'Stock', navHistory: 'History', navAccount: 'Account',
+        availableLabel: 'Available', lockedLabel: 'Locked', frozenTag: 'FROZEN',
+        secPersonalize: 'Personalize', secAccount: 'Account', secWallet: 'Wallet',
+        secHelp: 'Need Help?', secAbout: 'About',
+        menuDetails: 'Personal Details', menuLanguage: 'Language', menuSecurity: 'Security & devices',
+        menuTransactions: 'Transactions', menuDeposit: 'Deposit', menuWithdraw: 'Withdraw',
+        menuContact: 'Contact Us', menuVersion: 'App Version', menuLogout: 'Logout',
+        modalDetailsTitle: 'Personal Details', labelAvatar: 'Profile Picture',
+        labelYears: 'Years in Trade / Farming',
+        labelBio: 'About You (shown on dealer/farmer profile)',
+        btnSaveDetails: 'Save Details', savedDetails: 'Saved for dealer/farmer profile display.',
+        modalTxTitle: 'Money Transactions', noTx: 'No money transactions yet.',
+        depositTitle: 'Deposit via Chapa', withdrawTitle: 'Withdraw via Chapa',
+        depositBtn: 'Deposit with Chapa', withdrawBtn: 'Withdraw with Chapa',
+        labelPhone: 'Phone Number', labelAmount: 'Amount (ETB)', labelBank: 'Bank / Wallet',
+        labelAccount: 'Account Number', connecting: 'Connecting to Chapa...',
+        frozenErr: 'Account balance is frozen. Contact admin.',
+        minAmountErr: 'Enter at least 10 ETB.', noFundsErr: 'Insufficient available balance.',
+        noAccountErr: 'Enter destination account number.',
+        securityNote: 'Security & devices will be added in the next step.',
+        roleDealer: 'Dealer', roleFarmer: 'Farmer'
+      },
+      am: {
+        pageTitle: 'መለያ - Cash Crop!',
+        navDashboard: 'ዳሽቦርድ', navPartner: 'አጋር', navStock: 'ክምችት', navHistory: 'ታሪክ', navAccount: 'መለያ',
+        availableLabel: 'ዝግጁ', lockedLabel: 'የታሰረ', frozenTag: 'ታግዷል',
+        secPersonalize: 'ግላዊ ማድረግ', secAccount: 'መለያ', secWallet: 'ዋሌት',
+        secHelp: 'እርዳታ ያስፈልጋል?', secAbout: 'ስለ መተግበሪያው',
+        menuDetails: 'የግል መረጃ', menuLanguage: 'ቋንቋ', menuSecurity: 'ደህንነት እና መሳሪያዎች',
+        menuTransactions: 'የገንዘብ እንቅስቃሴ', menuDeposit: 'ገቢ አድርግ', menuWithdraw: 'ወጪ አድርግ',
+        menuContact: 'ያግኙን', menuVersion: 'የመተግበሪያ ስሪት', menuLogout: 'ውጣ',
+        modalDetailsTitle: 'የግል መረጃ', labelAvatar: 'የመገለጫ ምስል',
+        labelYears: 'በንግድ / በእርሻ የቆዩበት ዓመት',
+        labelBio: 'ስለ እርስዎ (በገዢ/አርሶ አደር መገለጫ ይታያል)',
+        btnSaveDetails: 'መረጃ አስቀምጥ', savedDetails: 'ለመገለጫ ማሳያ ተቀምጧል።',
+        modalTxTitle: 'የገንዘብ እንቅስቃሴዎች', noTx: 'እስካሁን የገንዘብ እንቅስቃሴ የለም።',
+        depositTitle: 'በቻፓ ገቢ ያድርጉ', withdrawTitle: 'በቻፓ ወጪ ያድርጉ',
+        depositBtn: 'በቻፓ ገቢ ያድርጉ', withdrawBtn: 'በቻፓ ወጪ ያድርጉ',
+        labelPhone: 'ስልክ ቁጥር', labelAmount: 'መጠን (ETB)', labelBank: 'ባንክ / ዋሌት',
+        labelAccount: 'የሂሳብ ቁጥር', connecting: 'ከቻፓ ጋር በመገናኘት ላይ...',
+        frozenErr: 'ሂሳብዎ ታግዷል። አስተዳዳሪን ያነጋግሩ።',
+        minAmountErr: 'ቢያንስ 10 ETB ያስገቡ።', noFundsErr: 'ዝግጁ ቀሪ ሂሳብ በቂ አይደለም።',
+        noAccountErr: 'የሚላክበትን የሂሳብ ቁጥር ያስገቡ።',
+        securityNote: 'ደህንነት እና መሳሪያዎች በቀጣይ ይታከላሉ።',
+        roleDealer: 'ደላላ', roleFarmer: 'አርሶ አደር'
+      },
+      om: {
+        pageTitle: 'Herrega - Cash Crop!',
+        navDashboard: 'Daashboordii', navPartner: 'Hiriyaa', navStock: 'Kuusaa', navHistory: 'Seenaa', navAccount: 'Herrega',
+        availableLabel: 'Jiru', lockedLabel: 'Cufamaa', frozenTag: 'DHORKAME',
+        secPersonalize: 'Ofii Keetiif Mijeeessi', secAccount: 'Herrega', secWallet: 'Waaleetii',
+        secHelp: 'Gargaarsa Barbaaddu?', secAbout: 'Waa\'ee Appii',
+        menuDetails: 'Odeeffannoo Dhuunfaa', menuLanguage: 'Afaan', menuSecurity: 'Eegumsa fi Meeshaalee',
+        menuTransactions: 'Jijjiirraa Maallaqaa', menuDeposit: 'Galchi', menuWithdraw: 'Baasi',
+        menuContact: 'Nu Quunnamaa', menuVersion: 'Gosa Appii', menuLogout: 'Ba\'i',
+        modalDetailsTitle: 'Odeeffannoo Dhuunfaa', labelAvatar: 'Suuraa Profaayilii',
+        labelYears: 'Waggaa Daldaalaa / Qonnaa',
+        labelBio: 'Waa\'ee Keessanii (profaayilii irratti mul\'ata)',
+        btnSaveDetails: 'Ol Kaa\'i', savedDetails: 'Profaayiliif ol kaa\'ameera.',
+        modalTxTitle: 'Jijjiirraa Maallaqaa', noTx: 'Jijjiirraan maallaqaa hin jiru.',
+        depositTitle: 'Chapa\'tiin Galchi', withdrawTitle: 'Chapa\'tiin Baasi',
+        depositBtn: 'Chapa\'tiin Galchi', withdrawBtn: 'Chapa\'tiin Baasi',
+        labelPhone: 'Lakkoofsa Bilbilaa', labelAmount: 'Hanga (ETB)', labelBank: 'Baankii / Waaleetii',
+        labelAccount: 'Lakkoofsa Herregaa', connecting: 'Chapa waliin walqabsiisaa...',
+        frozenErr: 'Herregni keessan dhorkameera. Bulchaa quunnamaa.',
+        minAmountErr: 'Yoo xiqqaate 10 ETB galchaa.', noFundsErr: 'Balansiin gahaa miti.',
+        noAccountErr: 'Lakkoofsa herregaa galchaa.',
+        securityNote: 'Eegumsi fi meeshaaleen tarkaanfii itti aanutti dabalama.',
+        roleDealer: 'Daldalaa', roleFarmer: 'Qonnaa'
+      }
+    };
+
+    const LANGS = [
+      { code: 'en', label: 'English' },
+      { code: 'am', label: 'አማርኛ' },
+      { code: 'om', label: 'Afaan Oromoo' }
+    ];
+
+    let chapaMode = 'deposit';
+    let currentBalances = { available: 0, locked: 0, frozen: false };
+    let pendingAvatarDataUrl = '';
+
+    function safeJson(raw, fallback) {
+      try {
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function getLangCode() {
+      return localStorage.getItem('cashCropLang') || 'en';
+    }
+
+    function t(key) {
+      const code = getLangCode();
+      return (TRANSLATIONS[code] && TRANSLATIONS[code][key]) || TRANSLATIONS.en[key] || key;
+    }
+
+    function getUser() {
+      return safeJson(
+        sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser'),
+        {}
+      );
+    }
+
+    function saveUser(patch) {
+      const merged = { ...getUser(), ...patch };
+      sessionStorage.setItem('currentUser', JSON.stringify(merged));
+      localStorage.setItem('currentUser', JSON.stringify(merged));
+      return merged;
+    }
+
+    function balKey() {
+      const u = getUser();
+      const id = String(u.phone || u.id || u.name || 'default').trim().toLowerCase();
+      return `userBalance_${id}`;
+    }
+
+    function txKey() {
+      const u = getUser();
+      const id = String(u.phone || u.id || u.name || 'default').trim().toLowerCase();
+      return `moneyTx_${id}`;
+    }
+
+    function getRolePaths(u) {
+      const role = String(u.role || '').toLowerCase();
+      const area = String(u.area || '').trim().toLowerCase();
+      const isMasala = area === 'masala' || area === 'mesala' || area === 'maslala';
+      const isHirna = area === 'hirna';
+
+      if (role === 'farmer') {
+        const dash = isHirna ? '/hirna/hf.html' : '/masala/mf.html';
+        return {
+          isFarmer: true,
+          dashboard: dash,
+          partner: `${dash}#partners`,
+          stock: `${dash}#stock`,
+          history: `${dash}#history`
+        };
+      }
+
+      let dash = '/masala_hirna/mhd.html';
+      if (isHirna) dash = '/hirna/hd.html';
+      if (isMasala) dash = '/masala/md.html';
+      return {
+        isFarmer: false,
+        dashboard: dash,
+        partner: `${dash}#partners`,
+        stock: '',
+        history: `${dash}#history`
+      };
+    }
+
+    function renderRoleNav() {
+      const u = getUser();
+      const paths = getRolePaths(u);
+
+      const sbDash = document.getElementById('sidebarDashboard');
+      const sbPartner = document.getElementById('sidebarPartner');
+      const sbStock = document.getElementById('sidebarStock');
+      const sbHistory = document.getElementById('sidebarHistory');
+      if (sbDash) sbDash.href = paths.dashboard;
+      if (sbPartner) sbPartner.href = paths.partner;
+      if (sbStock) {
+        sbStock.style.display = paths.isFarmer ? '' : 'none';
+        sbStock.href = paths.stock;
+      }
+      if (sbHistory) {
+        sbHistory.style.display = '';
+        sbHistory.href = paths.history;
+      }
+
+      const bottomNav = document.getElementById('roleBottomNav');
+      if (!bottomNav) return;
+
+      const items = [
+        { label: t('navDashboard'), href: paths.dashboard, active: false },
+        { label: t('navPartner'), href: paths.partner, active: false }
+      ];
+      if (paths.isFarmer) {
+        items.push({ label: t('navStock'), href: paths.stock, active: false });
+      }
+      items.push({ label: t('navHistory'), href: paths.history, active: false });
+      items.push({ label: t('navAccount'), href: 'account.html', active: true });
+
+      bottomNav.style.setProperty('--nav-cols', String(items.length));
+      bottomNav.innerHTML = items.map(item =>
+        `<a class="nav-item${item.active ? ' active' : ''}" href="${item.href}">${item.label}</a>`
+      ).join('');
+    }
+
+    function applyTranslations() {
+      const code = getLangCode();
+      document.documentElement.lang = code;
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+
+      const langObj = LANGS.find(l => l.code === code) || LANGS[0];
+      document.getElementById('langBadge').textContent = langObj.label;
+
+      const u = getUser();
+      const isFarmer = String(u.role || '').toLowerCase() === 'farmer';
+      document.getElementById('roleChip').textContent = `• ${isFarmer ? t('roleFarmer') : t('roleDealer')}`;
+
+      if (document.getElementById('chapaModal').classList.contains('open')) {
+        const isWithdraw = chapaMode === 'withdraw';
+        document.getElementById('chapaTitle').textContent = isWithdraw ? t('withdrawTitle') : t('depositTitle');
+        document.getElementById('chapaSubmit').textContent = isWithdraw ? t('withdrawBtn') : t('depositBtn');
+      }
+
+      renderRoleNav();
+    }
+
+    function cycleLanguage() {
+      const current = getLangCode();
+      const idx = LANGS.findIndex(l => l.code === current);
+      const next = LANGS[(idx + 1) % LANGS.length];
+      localStorage.setItem('cashCropLang', next.code);
+      applyTranslations();
+    }
+
+    function getInitials(name, phone) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      const initials = (parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '');
+      if (initials) return initials.toUpperCase();
+      const digits = String(phone || '').replace(/\D/g, '');
+      return digits.slice(-2) || 'CC';
+    }
+
+    function renderProfile() {
+      const u = getUser();
+      const phone = u.phone || localStorage.getItem('userPhone') || '+251 912 345 678';
+      const name = u.name || u.fullName || 'Wiliyam Mmd';
+
+      document.getElementById('userName').textContent = name;
+      document.getElementById('phoneDisplay').textContent = phone;
+      document.getElementById('chapaPhone').value = phone;
+
+      const pic = localStorage.getItem('profileAvatar') || u.profilePic || '';
+      const initials = getInitials(name, phone);
+      const avatar = document.getElementById('avatar');
+      avatar.innerHTML = pic ? `<img src="${pic}" alt="Avatar">` : initials;
+
+      applyTranslations();
+    }
+
+    function renderBalances(available, locked, frozen) {
+      currentBalances = {
+        available: Math.max(0, Number(available) || 0),
+        locked: Math.max(0, Number(locked) || 0),
+        frozen: Boolean(frozen)
+      };
+
+      const formatted = `${currentBalances.available.toLocaleString('en-US')} ETB`;
+      document.getElementById('availableBal').textContent = formatted;
+      document.getElementById('walletBadge').textContent = formatted;
+      document.getElementById('lockedBal').textContent = `${currentBalances.locked.toLocaleString('en-US')} ETB`;
+
+      const lockedBox = document.getElementById('lockedBox');
+      lockedBox.classList.toggle('frozen', currentBalances.frozen);
+
+      localStorage.setItem(balKey(), String(currentBalances.available));
+      localStorage.setItem('walletBalance', String(currentBalances.available));
+      saveUser({
+        walletBalance: currentBalances.available,
+        lockedBalance: currentBalances.locked,
+        isFrozen: currentBalances.frozen
+      });
+    }
+
+    async function syncAccountState() {
+      const u = getUser();
+      const fallbackAvail = Number(localStorage.getItem(balKey()) ?? localStorage.getItem('walletBalance') ?? u.walletBalance ?? 0) || 0;
+      const fallbackLocked = Number(u.lockedBalance ?? u.pendingBalance ?? 0) || 0;
+      const fallbackFrozen = Boolean(u.isFrozen || u.frozen || u.status === 'frozen');
+      renderBalances(fallbackAvail, fallbackLocked, fallbackFrozen);
+
+      const uid = u.id || u._id || localStorage.getItem('userId');
+      if (!uid) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(uid)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const su = data.user || data;
+        const avail = Number(su.walletBalance ?? su.balance ?? fallbackAvail);
+        const locked = Number(su.lockedBalance ?? su.pendingBalance ?? fallbackLocked);
+        const frozen = Boolean(su.isFrozen ?? su.frozen ?? (su.status === 'frozen'));
+        renderBalances(avail, locked, frozen);
+        if (su.bio || su.yearsExperience !== undefined || su.profilePic) {
+          saveUser({
+            bio: su.bio ?? u.bio ?? '',
+            yearsExperience: su.yearsExperience ?? u.yearsExperience ?? '',
+            profilePic: su.profilePic ?? u.profilePic ?? ''
+          });
+          if (su.profilePic) localStorage.setItem('profileAvatar', su.profilePic);
+          renderProfile();
+        }
+      } catch (_) {}
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openDetailsModal() {
+      const u = getUser();
+      const phone = u.phone || localStorage.getItem('userPhone') || '+251 912 345 678';
+      const pic = localStorage.getItem('profileAvatar') || u.profilePic || '';
+      pendingAvatarDataUrl = pic;
+
+      const preview = document.getElementById('avatarPreview');
+      preview.innerHTML = pic ? `<img src="${pic}" alt="Preview">` : getInitials(u.name, phone);
+
+      document.getElementById('avatarInput').value = '';
+      document.getElementById('yearsExp').value = u.yearsExperience ?? '';
+      document.getElementById('publicBio').value = u.bio ?? '';
+      document.getElementById('detailsMsg').textContent = '';
+      openModal('detailsModal');
+    }
+
+    document.getElementById('avatarInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAvatarDataUrl = String(reader.result || '');
+        document.getElementById('avatarPreview').innerHTML = `<img src="${pendingAvatarDataUrl}" alt="Preview">`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('detailsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const yearsExperience = Number(document.getElementById('yearsExp').value || 0);
+      const bio = document.getElementById('publicBio').value.trim();
+      const msg = document.getElementById('detailsMsg');
+      const u = getUser();
+
+      const patch = { yearsExperience, bio };
+      if (pendingAvatarDataUrl) {
+        patch.profilePic = pendingAvatarDataUrl;
+        localStorage.setItem('profileAvatar', pendingAvatarDataUrl);
+      }
+
+      saveUser(patch);
+      localStorage.setItem('publicProfileBio', JSON.stringify({ yearsExperience, bio }));
+      renderProfile();
+
+      const uid = u.id || u._id || localStorage.getItem('userId');
+      if (uid) {
+        try {
+          await fetch(`${API_BASE}/api/users/${encodeURIComponent(uid)}/profile`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          });
+        } catch (_) {}
+      }
+
+      msg.className = 'msg ok';
+      msg.textContent = t('savedDetails');
+    });
+
+    function openSecurityPlaceholder() {
+      alert(t('securityNote'));
+    }
+
+    function getTransactions() {
+      const list = safeJson(localStorage.getItem(txKey()), []);
+      return Array.isArray(list) ? list : [];
+    }
+
+    function recordTransaction(tx) {
+      const list = getTransactions();
+      list.unshift({ ...tx, date: new Date().toLocaleString() });
+      localStorage.setItem(txKey(), JSON.stringify(list.slice(0, 50)));
+    }
+
+    function openTransactionsModal() {
+      const listEl = document.getElementById('txList');
+      const items = getTransactions();
+      if (!items.length) {
+        listEl.innerHTML = `<div class="tx-sub">${t('noTx')}</div>`;
+      } else {
+        listEl.innerHTML = items.map(item => `
+          <div class="tx-item">
+            <div>
+              <div><strong>${String(item.type || '').toUpperCase()}</strong> • ${item.channel || 'Chapa'}</div>
+              <div class="tx-sub">${item.status || 'pending'} • ${item.date}</div>
+            </div>
+            <div class="tx-amt ${item.type === 'deposit' ? 'in' : 'out'}">
+              ${item.type === 'deposit' ? '+' : '-'}${Number(item.amount).toLocaleString('en-US')} ETB
+            </div>
+          </div>
+        `).join('');
+      }
+      openModal('txModal');
+    }
+
+    function openChapaModal(mode) {
+      chapaMode = mode === 'withdraw' ? 'withdraw' : 'deposit';
+      const isWithdraw = chapaMode === 'withdraw';
+      document.getElementById('chapaTitle').textContent = isWithdraw ? t('withdrawTitle') : t('depositTitle');
+      document.getElementById('chapaSubmit').textContent = isWithdraw ? t('withdrawBtn') : t('depositBtn');
+      document.getElementById('bankField').style.display = isWithdraw ? 'block' : 'none';
+      document.getElementById('accountField').style.display = isWithdraw ? 'block' : 'none';
+      document.getElementById('chapaAmount').value = '';
+      document.getElementById('chapaMsg').textContent = '';
+      openModal('chapaModal');
+    }
+
+    document.getElementById('chapaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('chapaMsg');
+      const btn = document.getElementById('chapaSubmit');
+      const amount = Number(document.getElementById('chapaAmount').value);
+      const u = getUser();
+
+      if (currentBalances.frozen) {
+        msg.className = 'msg err';
+        msg.textContent = t('frozenErr');
+        return;
+      }
+      if (!amount || amount < 10) {
+        msg.className = 'msg err';
+        msg.textContent = t('minAmountErr');
+        return;
+      }
+
+      const payload = { userId: u.id || u._id || '', phone: u.phone || '', amount };
+      let endpoint = '/api/payments/chapa/deposit';
+
+      if (chapaMode === 'withdraw') {
+        if (amount > currentBalances.available) {
+          msg.className = 'msg err';
+          msg.textContent = t('noFundsErr');
+          return;
+        }
+        const accountNumber = document.getElementById('chapaAccount').value.trim();
+        if (!accountNumber) {
+          msg.className = 'msg err';
+          msg.textContent = t('noAccountErr');
+          return;
+        }
+        endpoint = '/api/payments/chapa/withdraw';
+        payload.bank = document.getElementById('chapaBank').value;
+        payload.accountNumber = accountNumber;
+      }
+
+      btn.disabled = true;
+      msg.className = 'msg info';
+      msg.textContent = t('connecting');
+
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || data.message || 'Chapa request failed.');
+
+        recordTransaction({
+          type: chapaMode,
+          amount,
+          channel: payload.bank || 'Chapa',
+          status: data.checkout_url ? 'redirected' : 'submitted'
+        });
+
+        if (data.checkout_url) {
+          window.location.href = data.checkout_url;
+          return;
+        }
+        if (data.walletBalance !== undefined) {
+          renderBalances(data.walletBalance, currentBalances.locked, currentBalances.frozen);
+        }
+        msg.className = 'msg ok';
+        msg.textContent = data.message || 'Chapa request submitted.';
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function logoutUser() {
+      sessionStorage.removeItem('currentUser');
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProfile();
+      syncAccountState();
+    });
+  </script>
+</body>
+</html>

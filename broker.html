@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="WILIYAM MMD" />
+  <title>Broker Dashboard • Referral Network</title>
+  <link rel="stylesheet" href="main.css" />
+  <style>
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .broker-wrapper {
+      max-width: 860px;
+      margin: 24px auto;
+      background: rgba(20, 20, 20, 0.94);
+      border: 1px solid #444;
+      border-radius: 10px;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .header-section {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #444;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+    }
+    .header-section h2 {
+      margin: 0;
+      color: aqua;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .referral-box {
+      background: #1a1a1a;
+      border: 1px solid aqua;
+      padding: 10px 16px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .referral-code {
+      font-family: monospace;
+      font-size: 1.2rem;
+      color: aqua;
+      font-weight: bold;
+    }
+    .copy-btn {
+      background: aqua;
+      color: #111;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .deposit-link-btn {
+      display: inline-block;
+      background: #22c55e;
+      color: #111;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .deposit-link-btn:hover {
+      opacity: 0.9;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #1a1a1a;
+      border: 1px solid #444;
+      padding: 16px;
+      border-radius: 8px;
+    }
+    .stat-card h4 {
+      margin: 0 0 8px 0;
+      color: #ccc;
+      font-size: 0.9rem;
+    }
+    .stat-card .value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #22c55e;
+    }
+    .status-banner {
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      display: none;
+      font-size: 0.95rem;
+    }
+    .status-banner.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid #22c55e;
+      color: #86efac;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1a1a1a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid #333;
+    }
+    th {
+      background: #242424;
+      color: aqua;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="broker-wrapper">
+    <div class="header-section">
+      <div>
+        <h2>Broker Portal</h2>
+        <p id="brokerNameDisplay" style="margin: 4px 0 0; color: #aaa;"></p>
+      </div>
+      <div class="header-actions">
+        <div class="referral-box">
+          <span>Your Referral Code:</span>
+          <span id="referralCodeText" class="referral-code">LOADING...</span>
+          <button class="copy-btn" type="button" onclick="copyReferralCode()">Copy</button>
+        </div>
+        <a href="deposit.html" class="deposit-link-btn">Wallet &amp; Deposit</a>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h4>Wallet Balance</h4>
+        <div id="walletBalance" class="value">0.00 ETB</div>
+      </div>
+      <div class="stat-card">
+        <h4>Total Earned (30% Commission)</h4>
+        <div id="totalEarnings" class="value">0.00 ETB</div>
+      </div>
+      <div class="stat-card">
+        <h4>Referred Farmers</h4>
+        <div id="referredCount" class="value">0</div>
+      </div>
+    </div>
+
+    <h3>My Referral Network</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Farmer Name</th>
+          <th>Deals Completed</th>
+          <th>Total Deal Value</th>
+          <th>My Earned Fee</th>
+        </tr>
+      </thead>
+      <tbody id="referralTableBody">
+        <tr>
+          <td colspan="4" style="text-align: center; color: #777;">Loading network data...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    const API_BASE = window.location.origin.startsWith('http')
+      ? window.location.origin
+      : 'http://localhost:3000';
+
+    function safeParseJson(raw, fallback) {
+      try {
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    let currentUser = safeParseJson(
+      sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser'),
+      { name: 'Broker Partner', referralCode: 'BRK-9901', walletBalance: 0 }
+    );
+
+    const brokerCode = currentUser.referralCode || currentUser.code || 'BRK-9901';
+    let walletBalance = Number(currentUser.walletBalance) || 0;
+
+    function showStatus(msg) {
+      const banner = document.getElementById('statusBanner');
+      banner.textContent = msg;
+      banner.className = 'status-banner ok';
+    }
+
+    function syncUserStorage(nextBalance) {
+      walletBalance = Number(nextBalance) || 0;
+      currentUser = { ...currentUser, walletBalance };
+      const serialized = JSON.stringify(currentUser);
+      localStorage.setItem('currentUser', serialized);
+      sessionStorage.setItem('currentUser', serialized);
+      document.getElementById('walletBalance').textContent =
+        `${walletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ETB`;
+    }
+
+    document.getElementById('referralCodeText').textContent = brokerCode;
+    document.getElementById('brokerNameDisplay').textContent = `Welcome, ${currentUser.name || 'Partner'}`;
+    syncUserStorage(walletBalance);
+
+    function copyReferralCode() {
+      navigator.clipboard.writeText(brokerCode);
+      showStatus('Referral code copied to clipboard.');
+    }
+
+    async function refreshUserWallet() {
+      if (!currentUser.id) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(currentUser.id)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.user && data.user.walletBalance !== undefined) {
+          syncUserStorage(data.user.walletBalance);
+        }
+      } catch (_) {}
+    }
+
+    async function loadBrokerData() {
+      try {
+        const res = await fetch(`${API_BASE}/api/broker/referrals?code=${encodeURIComponent(brokerCode)}`);
+        if (!res.ok) return;
+
+        const data = await res.json();
+        if (data.stats) {
+          document.getElementById('totalEarnings').textContent =
+            `${Number(data.stats.totalEarnings || 0).toLocaleString()} ETB`;
+          document.getElementById('referredCount').textContent =
+            data.stats.referredCount || 0;
+        }
+
+        const tbody = document.getElementById('referralTableBody');
+        tbody.innerHTML = '';
+
+        if (!data.farmers || data.farmers.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #777;">No farmers registered with your code yet.</td></tr>`;
+          return;
+        }
+
+        data.farmers.forEach((farmer) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${farmer.name}</td>
+            <td>${farmer.dealsCount}</td>
+            <td>${Number(farmer.totalDealValue).toLocaleString()} ETB</td>
+            <td style="color: #22c55e; font-weight: bold;">${Number(farmer.earnedFee).toLocaleString()} ETB</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (err) {
+        console.error('Failed to load broker data:', err);
+      }
+    }
+
+    refreshUserWallet();
+    loadBrokerData();
+    setInterval(() => {
+      refreshUserWallet();
+      loadBrokerData();
+    }, 10000);
+  </script>
+</body>
+</html>

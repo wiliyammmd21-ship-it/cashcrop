@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="WILIYAM MMD">
+  <title>Hirna Farmer Dashboard - Cash Crop!</title>
+  <link rel="stylesheet" href="../main.css">
+  <link rel="stylesheet" href="hf.css">
+</head>
+<body class="has-app-shell">
+  <aside class="app-sidebar" aria-label="Primary Sidebar">
+    <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">Dashboard</button>
+    <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">Partner</button>
+    <button type="button" class="nav-item" onclick="showSection('stock', this); loadMyStockOrders();" data-i18n="tabStock">Stock</button>
+    <button type="button" class="nav-item" onclick="showSection('history', this); loadTradeHistory();" data-i18n="tabHistory">History</button>
+    <a class="nav-item sidebar-footer" href="../account.html">Account</a>
+  </aside>
+
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">Dashboard</button>
+    <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">Partner</button>
+    <button type="button" class="nav-item" onclick="showSection('stock', this); loadMyStockOrders();" data-i18n="tabStock">Stock</button>
+    <button type="button" class="nav-item" onclick="showSection('history', this); loadTradeHistory();" data-i18n="tabHistory">History</button>
+    <a class="nav-item" href="../account.html">Account</a>
+  </nav>
+
+  <header>
+    <nav class="navbar">
+      <div class="logo">Cash Crop!</div>
+      <li class="lang-selector">
+        <select id="languageSelect" aria-label="Select Language">
+          <option value="en">English</option>
+          <option value="am">አማርኛ</option>
+          <option value="om">Afaan Oromoo</option>
+        </select>
+      </li>
+      <a href="../deposit.html" id="walletBadge" class="wallet-badge" title="Click to Deposit ETB">0 ETB</a>
+    </nav>
+
+    <!-- ADMIN BROADCAST BANNER (outside sub-navbar so flex/tabs stay clean) -->
+    <div id="adminAnnouncementBanner" style="display: none; max-width: 960px; margin: 12px auto; padding: 12px 16px; border-radius: 10px; background: #1a2a2a; border: 1px solid aqua; color: #fff; align-items: center; justify-content: space-between; gap: 12px;">
+      <div>
+        <strong style="color: aqua;" data-i18n="announcementLabel">Admin Announcement:</strong>
+        <span id="announcementText"></span>
+      </div>
+      <button type="button" id="dismissAnnouncementBtn" onclick="dismissAdminAnnouncement()" aria-label="Dismiss announcement" style="background: transparent; border: 1px solid #888; color: #ccc; border-radius: 6px; padding: 2px 8px; cursor: pointer;">✕</button>
+    </div>
+
+    <!-- Optional utility strip: hidden via CSS when has-app-shell is active -->
+    <nav class="sub-navbar" aria-label="Dealer Sections">
+      <button type="button" class="tab-btn active" onclick="if (typeof showSection === 'function') showSection('dashboard', this); openDefaultDashboardView();" data-i18n="tabDashboard">Dashboard</button>
+      <button type="button" class="tab-btn" onclick="if (typeof showSection === 'function') showSection('partners', this); loadPartnersList();" data-i18n="tabPartners">Partners</button>
+      <a href="../profile.html" title="My Profile"><div id="userAvatar" class="user-avatar" role="img" aria-label="User Profile"></div></a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SECTION 1: DASHBOARD -->
+    <section id="dashboard-section" class="tab-section">
+      <!-- Hidden automatically when farmer has no pending/escrow deals -->
+      <div id="pending-money-card" class="pending-summary-card" style="display: none;">
+        <div class="pending-header">
+          <div>
+            <div class="pending-label" data-i18n="pendingMoneyLabel">Pending Money</div>
+            <div id="pending-total-amount" class="pending-amount">0 ETB</div>
+          </div>
+          <button type="button" id="toggle-pending-btn" class="pending-toggle-btn" data-i18n="btnShowDetails">
+            Show Dealers
+          </button>
+        </div>
+        <div id="pending-breakdown-list" class="pending-breakdown" style="display: none;"></div>
+      </div>
+
+      <div class="sub-nav">
+        <button type="button" class="sub-tab active" onclick="switchDashTab('dealers-view', this)" data-i18n="subTabDealers">
+          Available Hirna Dealers
+        </button>
+      </div>
+
+      <!-- Tab 1: Available Hirna Dealers -->
+      <div id="dealers-view" class="dash-sub-view">
+        <h2 data-i18n="headingDealers">Available Hirna Dealers</h2>
+        <div class="dealers-grid" id="dealers-container"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STOCK (Farmer's Khat Harvest & Price) -->
+    <section id="stock-section" class="tab-section" style="display: none;">
+      <h2 data-i18n="headingStock">My Hirna Khat Stock</h2>
+      <p data-i18n="stockDesc">Post your current harvest quantity and asking price for dealers to see.</p>
+
+      <form class="profile-form" id="stock-form">
+        <label for="stock-amount" data-i18n="labelStockAmount">Available Stock (hq):</label>
+        <input type="number" id="stock-amount" placeholder="e.g., 400" data-i18n-placeholder="placeholderStockAmount" required>
+
+        <label for="asking-price" data-i18n="labelAskingPrice">Price per hq (ETB):</label>
+        <input type="number" id="asking-price" placeholder="e.g., 500" data-i18n-placeholder="placeholderAskingPrice" required>
+
+        <label for="harvest-date" data-i18n="labelHarvestDate">Date:</label>
+        <input type="date" id="harvest-date" required>
+
+        <button type="submit" data-i18n="btnUpdateStock">Update Stock</button>
+      </form>
+
+      <div style="margin-top: 24px;">
+        <h3 data-i18n="headingMyStock">My Posted Hirna Stock</h3>
+        <div class="dealers-grid" id="my-orders-container"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PARTNERS -->
+    <section id="partners-section" class="tab-section" style="display: none;">
+      <div class="partners-shell-card">
+        <div style="background: #181818; padding: 14px 18px; border-bottom: 1px solid #00ffff33; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" id="back-to-partners-btn" onclick="closePartnerChat()" style="display: none; background: transparent; border: 1px solid aqua; color: aqua; border-radius: 6px; padding: 4px 10px; cursor: pointer;" data-i18n="btnBack">← Back</button>
+            <h3 id="partners-header-title" style="margin: 0; color: aqua; font-size: 1.1rem;" data-i18n="tabPartners">Partners</h3>
+          </div>
+          <span id="partners-count-badge" style="color: #888; font-size: 0.85rem;">0 active</span>
+        </div>
+
+        <div id="partners-list-view" style="display: flex; flex-direction: column;">
+          <p id="no-partners-msg" style="padding: 24px; text-align: center; color: #888; margin: 0;" data-i18n="noPartnersInitial">
+            No partners yet. Click Contact Dealer on a dealer card to start chatting.
+          </p>
+        </div>
+
+        <div id="partner-chat-view" style="display: none; flex-direction: column; height: 420px;">
+          <div id="partner-messages" style="flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;"></div>
+
+          <form id="partner-chat-form" style="display: flex; gap: 8px; padding: 12px; background: #181818; border-top: 1px solid #00ffff33;">
+            <input type="text" id="partner-msg-input" placeholder="Message..." data-i18n-placeholder="placeholderMsg" style="flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid #00ffff55; background: #222; color: #fff; outline: none;">
+            <button type="submit" style="padding: 10px 18px; border-radius: 20px; border: none; background: aqua; color: #000; font-weight: bold; cursor: pointer;" data-i18n="btnSend">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: HISTORY (Separate View for Past Deals & Ledger Records) -->
+    <section id="history-section" class="tab-section" style="display: none;">
+      <h2 data-i18n="headingHistory">Trade History & Records</h2>
+      <p style="color: #aaa; margin-top: 4px;" data-i18n="historyDesc">
+        Review your past deals by date, dealer, and status.
+      </p>
+
+      <div class="history-filters">
+        <input type="text" id="history-search" placeholder="Search dealer or order ID..." data-i18n-placeholder="placeholderHistorySearch">
+        <select id="history-status-filter" aria-label="Filter by status">
+          <option value="all" data-i18n="filterAll">All Statuses</option>
+          <option value="completed" data-i18n="filterCompleted">Completed</option>
+          <option value="pending" data-i18n="filterPending">Pending / Active</option>
+          <option value="cancelled" data-i18n="filterCancelled">Cancelled</option>
+        </select>
+        <input type="date" id="history-date-filter" aria-label="Filter by date">
+      </div>
+
+      <div id="history-list-container" class="history-list">
+        <p style="color: #888;" data-i18n="loadingHistory">Loading trade history...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../main.js"></script>
+  <script src="hf.js"></script>
+</body>
+</html>

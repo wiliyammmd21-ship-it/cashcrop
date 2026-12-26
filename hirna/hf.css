@@ -1,0 +1,280 @@
+.lang-selector {
+  display: flex;
+  align-items: center;
+  margin-left: 10px;
+}
+
+.lang-selector select {
+  background: #1a1a1a;
+  color: aqua;
+  border: 1px solid aqua;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.lang-selector select option {
+  background: #1a1a1a;
+  color: #ffffff;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #00ffff22;
+  border: 1px solid aqua;
+  color: aqua;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.85rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#partners-section {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.partners-shell-card {
+  width: 100%;
+  max-width: none;
+  min-height: none;
+  margin: 0;
+  background: #111;
+  border: 1px solid #00ffff33;
+  border-radius: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#partners-list-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+}
+
+#partner-chat-view {
+  display: none;
+  flex-direction: column;
+  height: calc(100dvh - 220px);
+  min-height: 480px;
+}
+
+/* Hover lift for sidebar/bottom nav items (overrides transform: none !important) */
+body.has-app-shell .app-sidebar .nav-item:hover,
+body.has-app-shell .bottom-nav .nav-item:hover,
+body.has-app-shell .sub-nav .sub-tab:hover {
+  transform: translateY(-2px) !important;
+  background: rgba(0, 245, 245, 0.16) !important;
+  border-color: #00f5f5 !important;
+  color: #00f5f5 !important;
+  box-shadow: 0 8px 20px rgba(0, 245, 245, 0.16) !important;
+}
+
+/* Hover lift for Available/Locked balance cards & farmer/dealer tiles */
+.balance-box,
+.farmer-card,
+.dealer-card,
+.menu-row {
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.balance-box:hover,
+.farmer-card:hover,
+.dealer-card:hover {
+  transform: translateY(-3px);
+  border-color: #00f5f5;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* Pending Money Summary Card (Hidden automatically when no pending deals exist) */
+.pending-summary-card {
+  background: #141d1d;
+  border: 1px solid aqua;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 20px rgba(0, 245, 245, 0.1);
+}
+
+.pending-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pending-label {
+  font-size: 0.82rem;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pending-amount {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: aqua;
+  margin-top: 2px;
+}
+
+.pending-toggle-btn {
+  background: transparent;
+  border: 1px solid aqua;
+  color: aqua;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.pending-toggle-btn:hover {
+  background: rgba(0, 245, 245, 0.16);
+}
+
+.pending-breakdown {
+  margin-top: 14px;
+  border-top: 1px solid #00ffff33;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pending-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1a1a1a;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 3px solid aqua;
+}
+
+.pending-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pending-row-dealer {
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.pending-row-meta {
+  color: #aaa;
+  font-size: 0.82rem;
+}
+
+.pending-row-amount {
+  color: aqua;
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+/* History Section (Separate View) */
+.history-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+}
+
+.history-filters select,
+.history-filters input {
+  background: #1a1a1a;
+  color: #fff;
+  border: 1px solid #00ffff55;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-card {
+  background: #161616;
+  border: 1px solid #00ffff33;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.history-card-title {
+  color: #fff;
+  font-weight: bold;
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+
+.history-card-meta {
+  color: #aaa;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.history-card-right {
+  text-align: right;
+}
+
+.history-card-amount {
+  color: aqua;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.status-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.status-completed {
+  background: rgba(0, 255, 136, 0.15);
+  color: #00ff88;
+  border: 1px solid #00ff8855;
+}
+
+.status-pending {
+  background: rgba(0, 245, 245, 0.15);
+  color: aqua;
+  border: 1px solid #00ffff55;
+}
+
+.status-cancelled {
+  background: rgba(255, 90, 90, 0.15);
+  color: #ff6b6b;
+  border: 1px solid #ff6b6b55;
+}
