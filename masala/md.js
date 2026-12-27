@@ -213,31 +213,33 @@
     return 0;
   }
 
-  function computePayoutAmount(order, dealState, existing) {
-    const qty = getOrderQty(order, dealState) || Number(existing?.quantity) || 0;
-    const unitPrice = parseUnitPrice(order?.unitPrice ?? order?.price ?? dealState?.unitPrice ?? existing?.unitPrice);
-    const calculated = qty > 0 && unitPrice > 0 ? qty * unitPrice : 0;
+ function computePayoutAmount(order, dealState, existing) {
+  const qty =
+    getOrderQty(order, dealState) ||
+    Number(existing?.quantity) ||
+    0;
+  const unitPrice = parseUnitPrice(
+    order?.unitPrice ?? order?.price ?? dealState?.unitPrice ?? existing?.unitPrice
+  );
 
-    const explicitCandidates = [
-      order?.payoutAmount,
-      order?.totalAmount,
-      order?.amount,
-      dealState?.amount,
-      existing?.amount
-    ];
-    let explicit = 0;
-    for (const c of explicitCandidates) {
-      const n = Number(c);
-      if (Number.isFinite(n) && n > 0) {
-        explicit = n;
-        break;
-      }
-    }
-
-    if (calculated > 0 && explicit <= calculated) return calculated;
-    if (explicit > 0) return explicit;
-    return calculated;
+  // Always prefer full order math (qty * unitPrice) when both are known
+  if (qty > 0 && unitPrice > 0) {
+    return qty * unitPrice;
   }
+
+  const explicitCandidates = [
+    order?.payoutAmount,
+    order?.totalAmount,
+    order?.amount,
+    dealState?.amount,
+    existing?.amount
+  ];
+  for (const c of explicitCandidates) {
+    const n = Number(c);
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return 0;
+}
 
   const userStr = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
   if (!userStr) {
@@ -579,8 +581,13 @@
     const listEl = document.getElementById('pending-payouts-list');
     if (!totalEl || !listEl) return;
 
-    const payouts = getPendingPayouts();
-    const total = payouts.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const payouts = getPendingPayouts().map((item) => {
+      const qty = Number(item.quantity) || 0;
+      const unitPrice = parseUnitPrice(item.unitPrice);
+      const amount = qty > 0 && unitPrice > 0 ? qty * unitPrice : (Number(item.amount) || 0);
+      return { ...item, amount };
+    });
+    const total = payouts.reduce((sum, item) => sum + item.amount, 0);
     totalEl.textContent = `${total.toLocaleString('en-US')} ETB`;
 
     if (!payouts.length) {
@@ -619,7 +626,9 @@
     const target = payouts.find((p) => p.id === payoutId);
     if (!target) return;
 
-    const amount = Number(target.amount) || 0;
+    const qty = Number(target.quantity) || 0;
+    const unitPrice = parseUnitPrice(target.unitPrice);
+    const amount = qty > 0 && unitPrice > 0 ? qty * unitPrice : (Number(target.amount) || 0);
     const farmerName = target.farmerName || 'Farmer';
     const balance = getWalletBalanceETB();
 

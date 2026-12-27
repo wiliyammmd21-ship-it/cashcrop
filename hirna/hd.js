@@ -220,9 +220,18 @@
   }
 
   function computePayoutAmount(order, dealState, existing) {
-    const qty = getOrderQty(order, dealState) || Number(existing?.quantity) || 0;
-    const unitPrice = parseUnitPrice(order?.unitPrice ?? order?.price ?? dealState?.unitPrice ?? existing?.unitPrice);
-    const calculated = qty > 0 && unitPrice > 0 ? qty * unitPrice : 0;
+    const qty =
+      getOrderQty(order, dealState) ||
+      Number(existing?.quantity) ||
+      0;
+    const unitPrice = parseUnitPrice(
+      order?.unitPrice ?? order?.price ?? dealState?.unitPrice ?? existing?.unitPrice
+    );
+
+    // Always prefer full order math (qty * unitPrice) when both are known
+    if (qty > 0 && unitPrice > 0) {
+      return qty * unitPrice;
+    }
 
     const explicitCandidates = [
       order?.payoutAmount,
@@ -231,18 +240,18 @@
       dealState?.amount,
       existing?.amount
     ];
-    let explicit = 0;
     for (const c of explicitCandidates) {
       const n = Number(c);
-      if (Number.isFinite(n) && n > 0) {
-        explicit = n;
-        break;
-      }
+      if (Number.isFinite(n) && n > 0) return n;
     }
+    return 0;
+  }
 
-    if (calculated > 0 && explicit <= calculated) return calculated;
-    if (explicit > 0) return explicit;
-    return calculated;
+  function resolvePayoutRowAmount(item) {
+    const qty = Number(item?.quantity) || 0;
+    const unitPrice = parseUnitPrice(item?.unitPrice);
+    if (qty > 0 && unitPrice > 0) return qty * unitPrice;
+    return Number(item?.amount) || 0;
   }
 
   const userStr = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
@@ -585,7 +594,10 @@
     const listEl = document.getElementById('pending-payouts-list');
     if (!totalEl || !listEl) return;
 
-    const payouts = getPendingPayouts();
+    const payouts = getPendingPayouts().map((item) => ({
+      ...item,
+      amount: resolvePayoutRowAmount(item)
+    }));
     const total = payouts.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     totalEl.textContent = `${total.toLocaleString('en-US')} ETB`;
 
@@ -625,7 +637,7 @@
     const target = payouts.find((p) => p.id === payoutId);
     if (!target) return;
 
-    const amount = Number(target.amount) || 0;
+    const amount = resolvePayoutRowAmount(target);
     const farmerName = target.farmerName || dict.hirnaFarmerRole;
     const balance = getWalletBalanceETB();
 

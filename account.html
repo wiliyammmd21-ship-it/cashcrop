@@ -31,7 +31,7 @@
       background: var(--bg-grad);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 20px 15px 96px;
+      padding: 20px 15px 104px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -285,37 +285,133 @@
       opacity: 0.72;
     }
 
-    /* Role-aware Bottom Nav */
-    .bottom-nav.role-nav {
+    @keyframes fabPulseRing {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.7;
+      }
+      70% {
+        transform: scale(1.38);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.38);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fabFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    /* Role-aware Bottom Nav (Farmer dashboard style; no FAB for dealers) */
+    body.has-app-shell .bottom-nav.role-nav {
+      display: flex !important;
+      align-items: flex-end;
+      justify-content: space-around;
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
+      width: 100%;
+      height: 60px;
+      padding: 6px 4px 8px;
+      background: #141a1d;
+      border-top: 1px solid rgba(0, 245, 245, 0.25);
+      overflow: visible !important;
       z-index: 45;
-      display: grid;
-      grid-template-columns: repeat(var(--nav-cols, 4), 1fr);
-      background: rgba(11, 15, 20, 0.96);
-      border-top: 1px solid var(--aqua-line);
-      backdrop-filter: blur(12px);
-      padding: 6px 8px;
     }
-    .bottom-nav.role-nav .nav-item {
+
+    body.has-app-shell .bottom-nav.role-nav .nav-item {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      padding: 2px 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: #9aa5ad;
+      text-decoration: none;
+      cursor: pointer;
+      transform: none !important;
+    }
+
+    body.has-app-shell .bottom-nav.role-nav .nav-item:hover,
+    body.has-app-shell .bottom-nav.role-nav .nav-item.active {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: var(--aqua) !important;
+      transform: none !important;
+    }
+
+    body.has-app-shell .bottom-nav.role-nav .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    body.has-app-shell .bottom-nav.role-nav .nav-label {
+      font-size: 0.62rem;
+      line-height: 1;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+      font-weight: 600;
+    }
+
+    body.has-app-shell .bottom-nav.role-nav .nav-item-fab {
+      position: relative;
+      top: -16px;
+    }
+
+    body.has-app-shell .bottom-nav.role-nav .nav-fab-ring {
+      position: absolute;
+      top: -2px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--aqua);
+      pointer-events: none;
+      animation: fabPulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    body.has-app-shell .bottom-nav.role-nav .nav-fab-circle {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #5efeff, #00c8c8);
+      color: #0b1114;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 6px;
-      border-radius: 10px;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      background: transparent;
-      border: none;
-      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 255, 255, 0.35);
+      border: 3px solid #141a1d;
+      animation: fabFloat 3s ease-in-out infinite;
+      transition: transform 0.14s ease;
     }
-    .bottom-nav.role-nav .nav-item.active {
-      color: var(--aqua);
-      background: var(--aqua-soft);
+
+    body.has-app-shell .bottom-nav.role-nav .nav-item-fab:active .nav-fab-circle {
+      transform: scale(0.9);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-fab-ring,
+      .nav-fab-circle {
+        animation: none !important;
+      }
     }
 
     /* Modals */
@@ -753,6 +849,13 @@
       { code: 'om', label: 'Afaan Oromoo' }
     ];
 
+    const NAV_ICONS = {
+      dashboard: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+      partner: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      history: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>',
+      account: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+    };
+
     let chapaMode = 'deposit';
     let currentBalances = { available: 0, locked: 0, frozen: false };
     let pendingAvatarDataUrl = '';
@@ -851,20 +954,21 @@
       const bottomNav = document.getElementById('roleBottomNav');
       if (!bottomNav) return;
 
-      const items = [
-        { label: t('navDashboard'), href: paths.dashboard, active: false },
-        { label: t('navPartner'), href: paths.partner, active: false }
+      const beforeFab = [
+        `<a class="nav-item" href="${paths.dashboard}">${NAV_ICONS.dashboard}<span class="nav-label">${t('navDashboard')}</span></a>`,
+        `<a class="nav-item" href="${paths.partner}">${NAV_ICONS.partner}<span class="nav-label">${t('navPartner')}</span></a>`
       ];
-      if (paths.isFarmer) {
-        items.push({ label: t('navStock'), href: paths.stock, active: false });
-      }
-      items.push({ label: t('navHistory'), href: paths.history, active: false });
-      items.push({ label: t('navAccount'), href: 'account.html', active: true });
 
-      bottomNav.style.setProperty('--nav-cols', String(items.length));
-      bottomNav.innerHTML = items.map(item =>
-        `<a class="nav-item${item.active ? ' active' : ''}" href="${item.href}">${item.label}</a>`
-      ).join('');
+      const fabItem = paths.isFarmer
+        ? `<a class="nav-item nav-item-fab" href="${paths.stock}" aria-label="${t('navStock')}"><span class="nav-fab-ring" aria-hidden="true"></span><span class="nav-fab-circle">+</span><span class="nav-label">${t('navStock')}</span></a>`
+        : '';
+
+      const afterFab = [
+        `<a class="nav-item" href="${paths.history}">${NAV_ICONS.history}<span class="nav-label">${t('navHistory')}</span></a>`,
+        `<a class="nav-item active" href="account.html">${NAV_ICONS.account}<span class="nav-label">${t('navAccount')}</span></a>`
+      ];
+
+      bottomNav.innerHTML = [...beforeFab, fabItem, ...afterFab].join('');
     }
 
     function applyTranslations() {
