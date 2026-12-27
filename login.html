@@ -72,10 +72,13 @@
   </main>
 
   <script>
-    const API_BASE =
-      window.location.port === '3000'
-        ? window.location.origin
-        : 'http://localhost:3000';
+    const isLocal =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+
+    const API_BASE = isLocal
+      ? 'http://localhost:3000'
+      : window.location.origin;
 
     const translations = {
       en: {
@@ -171,6 +174,7 @@
           const res = await fetch(`${API_BASE}/api/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ identifier, password })
           });
 
@@ -185,6 +189,11 @@
           const serializedUser = JSON.stringify(user);
           sessionStorage.setItem('currentUser', serializedUser);
           localStorage.setItem('currentUser', serializedUser);
+
+          if (data.token) {
+            localStorage.setItem('authToken', data.token);
+            sessionStorage.setItem('authToken', data.token);
+          }
 
           if (user.name) {
             localStorage.setItem('username', user.name);
