@@ -77,7 +77,6 @@
   min-height: 480px;
 }
 
-/* Hover lift for sidebar/bottom nav items (overrides transform: none !important) */
 body.has-app-shell .app-sidebar .nav-item:hover,
 body.has-app-shell .bottom-nav .nav-item:hover,
 body.has-app-shell .sub-nav .sub-tab:hover {
@@ -88,7 +87,6 @@ body.has-app-shell .sub-nav .sub-tab:hover {
   box-shadow: 0 8px 20px rgba(0, 245, 245, 0.16) !important;
 }
 
-/* Hover lift for Available/Locked balance cards & farmer/dealer tiles */
 .balance-box,
 .farmer-card,
 .dealer-card,
@@ -104,8 +102,9 @@ body.has-app-shell .sub-nav .sub-tab:hover {
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
 }
 
-/* Pending Money Summary Card (Hidden automatically when no pending deals exist) */
+/* Pending Money Summary Card (Always visible on dashboard) */
 .pending-summary-card {
+  display: block;
   background: #141d1d;
   border: 1px solid aqua;
   border-radius: 12px;
@@ -192,7 +191,6 @@ body.has-app-shell .sub-nav .sub-tab:hover {
   font-size: 0.95rem;
 }
 
-/* History Section (Separate View) */
 .history-filters {
   display: flex;
   gap: 8px;
@@ -278,6 +276,7 @@ body.has-app-shell .sub-nav .sub-tab:hover {
   color: #ff6b6b;
   border: 1px solid #ff6b6b55;
 }
+
 @keyframes fabPulseRing {
   0% {
     transform: scale(0.92);
@@ -360,7 +359,6 @@ body.has-app-shell .sub-nav .sub-tab:hover {
     letter-spacing: 0.2px;
   }
 
-  /* Center raised circular + button */
   body.has-app-shell .bottom-nav .nav-item-fab {
     position: relative;
     top: -16px;

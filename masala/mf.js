@@ -212,8 +212,8 @@
       activeSuffix: 'sochii irra',
       timerActive: 'Lakkooftuun Yeroo Hojjechaa Jira',
       invalidStock: 'Hanga oomishaa fi gatii sirrii galchaa.',
-      insufficientBalance: 'Herregni keessan gahaa miti. Kaffaltiin barbaachisu: {fee} ETB ({perHq} ETB / hq), kan qabdan: {bal} ETB.',
-      stockPosted: 'Kaffaltiin {fee} ETB herrega keessan irraa hir\'ateera ({perHq} ETB/hq). Ajajni keessan Ajajawwan Jiran keessatti maxxanfameera!',
+      insufficientBalance: 'Herregni keessan gahaa miti. Kaffaltiin barbaachisu: {fee} ETB ({qty} hq × {perHq} ETB), kan qabdan: {bal} ETB.',
+      stockPosted: '{fee} ETB kaffaltiin herrega keessan irraa hir\'ateera ({perHq} ETB/hq). Ajajni keessan Ajajawwan Jiran keessatti maxxanfameera!',
       stockFailed: 'Oomisha haaromsuun hin danda\'amne. Sarvarii mirkaneessaa.'
     }
   };
@@ -248,44 +248,31 @@
     return match ? Number(match[1]) : 0;
   }
 
-function getOrderQty(order, dealState) {
+  function getOrderQty(order, dealState) {
     const candidates = [
       order?.acceptedQuantity,
       order?.quantity,
       order?.stock,
-      dealState?.quantity
+      order?.qty,
+      order?.hq,
+      dealState?.acceptedQuantity,
+      dealState?.quantity,
+      dealState?.stock
     ];
     for (const val of candidates) {
       if (val === undefined || val === null || val === '') continue;
-      const match = String(val).match(/(\d+(?:\.\d+)?)/);
+      const match = String(val).replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
       const n = match ? Number(match[1]) : Number(val);
       if (Number.isFinite(n) && n > 0) return n;
     }
+    const total = Number(order?.amount ?? order?.totalAmount ?? dealState?.amount);
+    const unitPrice = parseUnitPrice(order?.price ?? order?.unitPrice ?? dealState?.unitPrice);
+    if (Number.isFinite(total) && total > 0 && unitPrice > 0) {
+      return Math.round((total / unitPrice) * 100) / 100;
+    }
     return 0;
-  }function getOrderQty(order, dealState) {
-  const candidates = [
-    order?.acceptedQuantity,
-    order?.quantity,
-    order?.stock,
-    order?.qty,
-    order?.hq,
-    dealState?.acceptedQuantity,
-    dealState?.quantity,
-    dealState?.stock
-  ];
-  for (const val of candidates) {
-    if (val === undefined || val === null || val === '') continue;
-    const match = String(val).replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
-    const n = match ? Number(match[1]) : Number(val);
-    if (Number.isFinite(n) && n > 0) return n;
   }
-  const total = Number(order?.amount ?? order?.totalAmount ?? dealState?.amount);
-  const unitPrice = parseUnitPrice(order?.price ?? order?.unitPrice ?? dealState?.unitPrice);
-  if (Number.isFinite(total) && total > 0 && unitPrice > 0) {
-    return Math.round((total / unitPrice) * 100) / 100;
-  }
-  return 0;
-}
+
   function computeOrderTotalETB(order, dealState) {
     const explicitAmount = Number(order?.amount ?? order?.totalAmount ?? order?.payoutAmount ?? dealState?.amount);
     if (Number.isFinite(explicitAmount) && explicitAmount > 0) return explicitAmount;
@@ -686,6 +673,15 @@ function getOrderQty(order, dealState) {
     const dashUser = getDashCurrentUser();
     const me = String(dashUser.name || localStorage.getItem('userName') || localStorage.getItem('username') || 'Farmer').trim();
 
+    if (toggleBtn && !toggleBtn.dataset.wired) {
+      toggleBtn.dataset.wired = 'true';
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = listEl.style.display === 'none';
+        listEl.style.display = isHidden ? 'flex' : 'none';
+        toggleBtn.textContent = isHidden ? getCurrentDict().btnHideDetails : getCurrentDict().btnShowDetails;
+      });
+    }
+
     try {
       const myOrders = await fetchMyAllOrders();
       const pendingOrders = myOrders.filter((o) => {
@@ -696,7 +692,11 @@ function getOrderQty(order, dealState) {
       cachedPendingOrders = pendingOrders;
 
       if (pendingOrders.length === 0) {
-        card.style.display = 'none';
+        totalEl.textContent = '0 ETB';
+        listEl.innerHTML = '';
+        listEl.style.display = 'none';
+        if (toggleBtn) toggleBtn.textContent = dict.btnShowDetails;
+        card.style.display = 'block';
         return;
       }
 
@@ -736,21 +736,17 @@ function getOrderQty(order, dealState) {
       });
 
       card.style.display = 'block';
-      if (toggleBtn && !toggleBtn.dataset.wired) {
-        toggleBtn.dataset.wired = 'true';
-        toggleBtn.addEventListener('click', () => {
-          const isHidden = listEl.style.display === 'none';
-          listEl.style.display = isHidden ? 'flex' : 'none';
-          toggleBtn.textContent = isHidden ? getCurrentDict().btnHideDetails : getCurrentDict().btnShowDetails;
-        });
-      }
       if (toggleBtn) {
         const isOpen = listEl.style.display !== 'none';
         toggleBtn.textContent = isOpen ? dict.btnHideDetails : dict.btnShowDetails;
       }
     } catch (err) {
       console.error('Error loading pending money:', err);
-      card.style.display = 'none';
+      totalEl.textContent = '0 ETB';
+      listEl.innerHTML = '';
+      listEl.style.display = 'none';
+      if (toggleBtn) toggleBtn.textContent = dict.btnShowDetails;
+      card.style.display = 'block';
     }
   }
 

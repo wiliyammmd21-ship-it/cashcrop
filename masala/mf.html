@@ -18,49 +18,49 @@
   </aside>
 
   <nav class="bottom-nav" aria-label="Mobile Navigation">
-  <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">
-    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="7" height="7"/>
-      <rect x="14" y="3" width="7" height="7"/>
-      <rect x="14" y="14" width="7" height="7"/>
-      <rect x="3" y="14" width="7" height="7"/>
-    </svg>
-    <span class="nav-label">Dashboard</span>
-  </button>
+    <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <span class="nav-label">Dashboard</span>
+    </button>
 
-  <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">
-    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-      <circle cx="9" cy="7" r="4"/>
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-    </svg>
-    <span class="nav-label">Partner</span>
-  </button>
+    <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span class="nav-label">Partner</span>
+    </button>
 
-  <button type="button" class="nav-item nav-item-fab" onclick="showSection('stock', this); loadMyStockOrders();" aria-label="Post Stock">
-    <span class="nav-fab-ring" aria-hidden="true"></span>
-    <span class="nav-fab-circle">+</span>
-    <span class="nav-label" data-i18n="tabStock">Stock</span>
-  </button>
+    <button type="button" class="nav-item nav-item-fab" onclick="showSection('stock', this); loadMyStockOrders();" aria-label="Post Stock">
+      <span class="nav-fab-ring" aria-hidden="true"></span>
+      <span class="nav-fab-circle">+</span>
+      <span class="nav-label" data-i18n="tabStock">Stock</span>
+    </button>
 
-  <button type="button" class="nav-item" onclick="showSection('history', this); loadTradeHistory();">
-    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 3v5h5"/>
-      <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
-      <path d="M12 7v5l4 2"/>
-    </svg>
-    <span class="nav-label" data-i18n="tabHistory">History</span>
-  </button>
+    <button type="button" class="nav-item" onclick="showSection('history', this); loadTradeHistory();">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v5h5"/>
+        <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+        <path d="M12 7v5l4 2"/>
+      </svg>
+      <span class="nav-label" data-i18n="tabHistory">History</span>
+    </button>
 
-  <a class="nav-item" href="../account.html">
-    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-      <circle cx="12" cy="7" r="4"/>
-    </svg>
-    <span class="nav-label">Account</span>
-  </a>
-</nav>
+    <a class="nav-item" href="../account.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span class="nav-label">Account</span>
+    </a>
+  </nav>
 
   <header>
     <nav class="navbar">
@@ -77,7 +77,6 @@
       <a href="../deposit.html" id="walletBadge" class="wallet-badge" title="Click to Deposit ETB">0 ETB</a>
     </nav>
 
-    <!-- ADMIN BROADCAST BANNER (outside sub-navbar so flex/tabs stay clean) -->
     <div id="adminAnnouncementBanner" style="display: none; max-width: 960px; margin: 12px auto; padding: 12px 16px; border-radius: 10px; background: #1a2a2a; border: 1px solid aqua; color: #fff; align-items: center; justify-content: space-between; gap: 12px;">
       <div>
         <strong style="color: aqua;" data-i18n="announcementLabel">Admin Announcement:</strong>
@@ -86,7 +85,6 @@
       <button type="button" id="dismissAnnouncementBtn" aria-label="Dismiss announcement" style="background: transparent; border: 1px solid #888; color: #ccc; border-radius: 6px; padding: 2px 8px; cursor: pointer;">✕</button>
     </div>
 
-    <!-- Optional utility strip: hidden via CSS when has-app-shell is active -->
     <nav class="sub-navbar" aria-label="Dealer Sections">
       <button type="button" class="tab-btn active" onclick="if (typeof showSection === 'function') showSection('dashboard', this); openDefaultDashboardView();" data-i18n="tabDashboard">Dashboard</button>
       <button type="button" class="tab-btn" onclick="if (typeof showSection === 'function') showSection('partners', this); loadPartnersList();" data-i18n="tabPartners">Partners</button>
@@ -95,10 +93,8 @@
   </header>
 
   <main>
-    <!-- SECTION 1: DASHBOARD (Pending Money Summary + Available Dealers & Orders) -->
     <section id="dashboard-section" class="tab-section">
-      <!-- Hidden automatically when farmer has no pending/escrow deals -->
-      <div id="pending-money-card" class="pending-summary-card" style="display: none;">
+      <div id="pending-money-card" class="pending-summary-card">
         <div class="pending-header">
           <div>
             <div class="pending-label" data-i18n="pendingMoneyLabel">Pending Money</div>
@@ -117,7 +113,6 @@
         </button>
       </div>
 
-      <!-- Tab 1: Available Maslala Dealers -->
       <div id="dealers-view" class="dash-sub-view">
         <h2 data-i18n="headingDealers">Available Maslala Dealers</h2>
         <div class="dealers-grid" id="dealers-container">
@@ -126,7 +121,6 @@
       </div>
     </section>
 
-    <!-- SECTION 2: STOCK (Farmer's Khat Harvest & Price) -->
     <section id="stock-section" class="tab-section" style="display: none;">
       <h2 data-i18n="headingStock">My Maslala Khat Stock</h2>
       <p data-i18n="stockDesc">Post your current harvest quantity and asking price for dealers to see.</p>
@@ -148,7 +142,6 @@
       <div class="dealers-grid" id="stock-orders-container" style="margin-top: 12px;"></div>
     </section>
 
-    <!-- SECTION 3: PARTNERS (Telegram-Style Chat List + Full Chat View) -->
     <section id="partners-section" class="tab-section" style="display: none;">
       <div class="partners-shell-card">
         <div style="background: #181818; padding: 14px 18px; border-bottom: 1px solid #00ffff33; display: flex; justify-content: space-between; align-items: center;">
@@ -175,14 +168,13 @@
       </div>
     </section>
 
-    <!-- SECTION 4: HISTORY (Separate View for Past Deals & Ledger Records) -->
     <section id="history-section" class="tab-section" style="display: none;">
       <h2 data-i18n="headingHistory">Trade History & Records</h2>
       <p style="color: #aaa; margin-top: 4px;" data-i18n="historyDesc">
         Review your past deals by date, dealer, and status.
       </p>
 
-        <div class="history-filters">
+      <div class="history-filters">
         <input type="text" id="history-search" placeholder="Search dealer or order ID..." data-i18n-placeholder="placeholderHistorySearch">
         <select id="history-status-filter" aria-label="Filter by status">
           <option value="all" data-i18n="filterAll">All Statuses</option>
@@ -191,11 +183,6 @@
           <option value="cancelled" data-i18n="filterCancelled">Cancelled</option>
         </select>
         <input type="date" id="history-date-filter" aria-label="Filter by date">
-      </div>
-
-      <div id="history-list-container" class="history-list">
-        <p style="color: #888;" data-i18n="loadingHistory">Loading trade history...</p>
-      </div>
       </div>
 
       <div id="history-list-container" class="history-list">

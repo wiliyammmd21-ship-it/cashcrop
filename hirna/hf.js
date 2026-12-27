@@ -682,6 +682,15 @@
     const dict = getCurrentDict();
     const me = getFarmerIdentity();
 
+    if (toggleBtn && !toggleBtn.dataset.wired) {
+      toggleBtn.dataset.wired = 'true';
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = listEl.style.display === 'none';
+        listEl.style.display = isHidden ? 'flex' : 'none';
+        toggleBtn.textContent = isHidden ? getCurrentDict().btnHideDetails : getCurrentDict().btnShowDetails;
+      });
+    }
+
     try {
       const myOrders = await fetchMyAllOrders();
       const pendingOrders = myOrders.filter((o) => {
@@ -692,7 +701,11 @@
       cachedPendingOrders = pendingOrders;
 
       if (pendingOrders.length === 0) {
-        card.style.display = 'none';
+        totalEl.textContent = '0 ETB';
+        listEl.innerHTML = '';
+        listEl.style.display = 'none';
+        if (toggleBtn) toggleBtn.textContent = dict.btnShowDetails;
+        card.style.display = 'block';
         return;
       }
 
@@ -732,21 +745,17 @@
       });
 
       card.style.display = 'block';
-      if (toggleBtn && !toggleBtn.dataset.wired) {
-        toggleBtn.dataset.wired = 'true';
-        toggleBtn.addEventListener('click', () => {
-          const isHidden = listEl.style.display === 'none';
-          listEl.style.display = isHidden ? 'flex' : 'none';
-          toggleBtn.textContent = isHidden ? getCurrentDict().btnHideDetails : getCurrentDict().btnShowDetails;
-        });
-      }
       if (toggleBtn) {
         const isOpen = listEl.style.display !== 'none';
         toggleBtn.textContent = isOpen ? dict.btnHideDetails : dict.btnShowDetails;
       }
     } catch (err) {
       console.error('Error loading pending money:', err);
-      card.style.display = 'none';
+      totalEl.textContent = '0 ETB';
+      listEl.innerHTML = '';
+      listEl.style.display = 'none';
+      if (toggleBtn) toggleBtn.textContent = dict.btnShowDetails;
+      card.style.display = 'block';
     }
   }
 
