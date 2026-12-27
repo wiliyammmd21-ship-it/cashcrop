@@ -224,6 +224,10 @@
     : 'http://localhost:3000';
   const FEE_PER_HQ = 2;
   const PAYOUT_WINDOW_MS = 24 * 60 * 60 * 1000;
+  const TERMINAL_STATUSES = new Set([
+    'completed', 'paid', 'settled', 'done', 'sent',
+    'cancelled', 'canceled', 'rejected', 'disputed', 'expired'
+  ]);
 
   let currentAnnouncementText = '';
   let announcementPollId = null;
@@ -274,11 +278,12 @@
   }
 
   function computeOrderTotalETB(order, dealState) {
-    const explicitAmount = Number(order?.amount ?? order?.totalAmount ?? order?.payoutAmount ?? dealState?.amount);
-    if (Number.isFinite(explicitAmount) && explicitAmount > 0) return explicitAmount;
     const qty = getOrderQty(order, dealState);
     const unitPrice = parseUnitPrice(order?.price ?? order?.unitPrice ?? dealState?.unitPrice);
-    return qty > 0 && unitPrice > 0 ? qty * unitPrice : 0;
+    if (qty > 0 && unitPrice > 0) return qty * unitPrice;
+    const explicitAmount = Number(order?.amount ?? order?.totalAmount ?? order?.payoutAmount ?? dealState?.amount);
+    if (Number.isFinite(explicitAmount) && explicitAmount > 0) return explicitAmount;
+    return 0;
   }
 
   function parseTimestampMs(raw) {
@@ -290,6 +295,18 @@
       if (!Number.isNaN(parsed) && parsed > 0) return parsed;
     }
     return 0;
+  }
+
+  function getRecordRecencyMs(record) {
+    if (!record || typeof record !== 'object') return 0;
+    return Math.max(
+      parseTimestampMs(record.updatedAt),
+      parseTimestampMs(record.receivedAt),
+      parseTimestampMs(record.acceptedAt),
+      parseTimestampMs(record.createdAt),
+      parseTimestampMs(record.date),
+      parseTimestampMs(record.time)
+    );
   }
 
   function formatCountdownHMS(deadlineMs) {
@@ -596,6 +613,59 @@
       if (parsed && typeof parsed === 'object') return parsed;
     }
     return null;
+  }
+
+  function isDealCompletedOrTerminal(order, dealState) {
+    const orderStatus = String(order?.status || '').trim().toLowerCase();
+    const dealStatus = String(dealState?.status || '').trim().toLowerCase();
+    if (TERMINAL_STATUSES.has(orderStatus) || TERMINAL_STATUSES.has(dealStatus)) return true;
+    if (dealState && dealState.completed === true) return true;
+    return false;
+  }
+
+  function resolveLatestPartnerDeal(meLower, partnerName, ordersList) {
+    const partnerLower = String(partnerName || '').trim().toLowerCase();
+    const sortedPair = buildSortedPair(meLower, partnerLower);
+    const pointerOrderId = String(localStorage.getItem(`cashCropActiveOrder_${sortedPair}`) || '').trim();
+
+    const matchingOrders = (Array.isArray(ordersList) ? ordersList : [])
+      .filter((o) => {
+        const farmer = String(o.farmerName || o.farmer || '').trim().toLowerCase();
+        const dealer = String(o.dealerName || o.dalalaName || o.acceptedBy || o.dealer || o.buyer || '').trim().toLowerCase();
+        const status = String(o.status || '').trim().toLowerCase();
+        return farmer === meLower && dealer === partnerLower && status !== 'available';
+      })
+      .sort((a, b) => getRecordRecencyMs(b) - getRecordRecencyMs(a));
+
+    const latestOrder = matchingOrders[0] || null;
+    const latestOrderId = latestOrder ? String(latestOrder.id || latestOrder._id || '').trim() : '';
+
+    // Always prefer the newest server deal for this pair over a stale local pointer
+    const chosenOrderId = latestOrderId || pointerOrderId;
+    const dealState = getDealStateForPairAndOrder(sortedPair, chosenOrderId);
+
+    if (latestOrderId && latestOrderId !== pointerOrderId) {
+      localStorage.setItem(`cashCropActiveOrder_${sortedPair}`, latestOrderId);
+    }
+
+    const orderRecency = getRecordRecencyMs(latestOrder);
+    const dealRecency = getRecordRecencyMs(dealState);
+    const useDealState = dealState && (!latestOrder || dealRecency >= orderRecency);
+    const effectiveDeal = useDealState ? dealState : null;
+
+    if (isDealCompletedOrTerminal(latestOrder, effectiveDeal)) {
+      return { orderId: chosenOrderId, hasActiveDeal: false, deadlineMs: 0 };
+    }
+
+    const { deadlineMs } = getOrderStageDeadline(latestOrder, effectiveDeal);
+    const statusLower = String(effectiveDeal?.status || latestOrder?.status || '').trim().toLowerCase();
+    const isActiveStatus = ['pending', 'accepted', 'escrow', 'in_progress', 'awaiting_payment', 'awaiting_delivery', 'received', 'delivered'].includes(statusLower);
+    const hasActiveDeal = Boolean(
+      (effectiveDeal?.accepted || isActiveStatus) &&
+      deadlineMs > Date.now()
+    );
+
+    return { orderId: chosenOrderId, hasActiveDeal, deadlineMs };
   }
 
   function openPartnerFromList(partnerName, orderId = '') {
@@ -961,12 +1031,20 @@
     }
 
     try {
-      const res = await fetch(`${API_BASE}/api/messages?user=${encodeURIComponent(me)}`, {
-        cache: 'no-store'
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const msgs = Array.isArray(data) ? data : (data.messages || []);
+      const [msgRes, ordersRes] = await Promise.all([
+        fetch(`${API_BASE}/api/messages?user=${encodeURIComponent(me)}`, { cache: 'no-store' }),
+        fetch(`${API_BASE}/api/orders`, { cache: 'no-store' }).catch(() => null)
+      ]);
+      if (!msgRes.ok) return;
+
+      const msgData = await msgRes.json();
+      const msgs = Array.isArray(msgData) ? msgData : (msgData.messages || []);
+
+      let allOrders = [];
+      if (ordersRes && ordersRes.ok) {
+        const orderData = await ordersRes.json().catch(() => ({}));
+        allOrders = Array.isArray(orderData) ? orderData : (orderData.orders || []);
+      }
 
       const meLower = me.toLowerCase();
       const partnersMap = new Map();
@@ -982,19 +1060,12 @@
 
         const otherName = fromLower === meLower ? to : from;
         const otherKey = otherName.toLowerCase();
-        const sortedPair = buildSortedPair(me, otherName);
-        const activeOrderId = String(localStorage.getItem(`cashCropActiveOrder_${sortedPair}`) || '').trim();
-        const dealState = getDealStateForPairAndOrder(sortedPair, activeOrderId);
-        const { deadlineMs } = getOrderStageDeadline(null, dealState);
-
-        const initials = otherName
-          .split(/\s+/)
-          .filter(Boolean)
-          .slice(0, 2)
-          .map((part) => part[0].toUpperCase())
-          .join('');
 
         const rawTime = m.time || m.created_at || m.createdAt || '';
+        const msgTs = parseTimestampMs(rawTime);
+        const existing = partnersMap.get(otherKey);
+        if (existing && (existing.lastTs || 0) > msgTs) return;
+
         const formattedTime = rawTime && String(rawTime).includes(':')
           ? (String(rawTime).length >= 16 ? String(rawTime).slice(11, 16) : String(rawTime))
           : String(rawTime);
@@ -1003,14 +1074,16 @@
           ? (m.text ?? m.message ?? '')
           : (m.translatedText ?? m.translated_message ?? m.text ?? m.message ?? '');
 
+        const latestDeal = resolveLatestPartnerDeal(meLower, otherName, allOrders);
+
         partnersMap.set(otherKey, {
           name: otherName,
-          initials: initials || 'P',
+          initials: otherName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') || 'P',
           lastText: String(previewText),
           lastTime: formattedTime,
-          lastTs: Date.parse(rawTime) || Number(rawTime) || 0,
-          orderId: activeOrderId,
-          hasActiveDeal: Boolean(dealState && dealState.accepted && deadlineMs > Date.now())
+          lastTs: msgTs,
+          orderId: latestDeal.orderId,
+          hasActiveDeal: latestDeal.hasActiveDeal
         });
       });
 
@@ -1240,6 +1313,7 @@
       announcementPollId = setInterval(() => {
         checkAdminAnnouncements();
         loadPendingMoneySummary();
+        loadPartnersList();
       }, 15000);
     }
     if (!pendingCountdownIntervalId) {
@@ -1254,6 +1328,7 @@
       syncWalletBadge();
       loadPendingMoneySummary();
       loadMyStockOrders();
+      loadPartnersList();
     }
   });
 

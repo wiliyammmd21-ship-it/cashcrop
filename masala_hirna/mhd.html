@@ -16,11 +16,43 @@
     <a class="nav-item sidebar-footer" href="../account.html">Account</a>
   </aside>
 
-  <nav class="bottom-nav" aria-label="Mobile Navigation">
-    <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">Dashboard</button>
-    <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">Partner</button>
-    <button type="button" class="nav-item" onclick="showSection('history', this); renderHistoryView();">History</button>
-    <a class="nav-item" href="../account.html">Account</a>
+   <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="nav-item active" onclick="showSection('dashboard', this); openDefaultDashboardView();">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/>
+        <rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <span class="nav-label">Dashboard</span>
+    </button>
+
+    <button type="button" class="nav-item" onclick="showSection('partners', this); loadPartnersList();">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span class="nav-label">Partner</span>
+    </button>
+
+    <button type="button" class="nav-item" onclick="showSection('history', this); loadTradeHistory();">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v5h5"/>
+        <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+        <path d="M12 7v5l4 2"/>
+      </svg>
+      <span class="nav-label" data-i18n="tabHistory">History</span>
+    </button>
+
+    <a class="nav-item" href="../account.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span class="nav-label">Account</span>
+    </a>
   </nav>
 
   <header>

@@ -593,14 +593,19 @@
     });
   }
 
-  function renderPendingMoneyCard() {
+    function renderPendingMoneyCard() {
     const dict = getCurrentDict();
     const totalEl = document.getElementById('pending-money-total');
     const listEl = document.getElementById('pending-payouts-list');
     if (!totalEl || !listEl) return;
 
-    const payouts = getPendingPayouts();
-    const total = payouts.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const payouts = getPendingPayouts().map((item) => {
+      const qty = Number(item.quantity) || 0;
+      const unitPrice = parseUnitPrice(item.unitPrice);
+      const amount = qty > 0 && unitPrice > 0 ? qty * unitPrice : (Number(item.amount) || 0);
+      return { ...item, amount };
+    });
+    const total = payouts.reduce((sum, item) => sum + item.amount, 0);
     totalEl.textContent = `${total.toLocaleString('en-US')} ETB`;
 
     if (!payouts.length) {
